@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D5: Deploy Performance Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Premium Pink Dark Theme */
+        body {
+            background-color: #020617; /* slate-950 */
+            color: #cbd5e1; /* slate-300 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #be185d; border-radius: 10px; } /* pink-700 */
+        ::-webkit-scrollbar-thumb:hover { background: #db2777; } /* pink-600 */
+
+        /* Animations & Glows */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pink-glow { text-shadow: 0 0 20px rgba(236, 72, 153, 0.5); }
+        .box-glow { box-shadow: 0 0 30px rgba(236, 72, 153, 0.15), inset 0 0 20px rgba(236, 72, 153, 0.05); }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6); /* slate-900 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(236, 72, 153, 0.2); /* pink-500 */
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(236, 72, 153, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(236, 72, 153, 0.2);
+        }
+
+        /* Navigation */
+        .nav-content { display: none; }
+        .nav-content.active { display: block; }
+        
+        .nav-btn.active {
+            background: rgba(236, 72, 153, 0.15); /* pink-500 */
+            color: #f472b6; /* pink-400 */
+            border-left-color: #ec4899; /* pink-500 */
+        }
+
+        /* Accordions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+            opacity: 0;
+        }
+        .accordion-content.expanded { opacity: 1; }
+        .accordion-icon { transition: transform 0.3s ease; }
+        .expanded .accordion-icon { transform: rotate(180deg); }
+
+        /* Background Pattern */
+        .bg-mesh {
+            background-image: radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(190, 24, 93, 0.1) 0px, transparent 50%);
+        }
+
+        /* Flashcard 3D Effects */
+        .perspective { perspective: 1000px; }
+        .transform-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card.flipped .transform-3d { transform: rotateY(180deg); }
+        
+        /* Hide scrollbar for horizontal scrolling containers */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-mesh relative overflow-hidden">
+
+    <!-- Ambient Accents -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-pink-900/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-rose-900/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <aside class="w-full md:w-80 bg-[#020617]/80 backdrop-blur-xl border-r border-pink-900/30 flex flex-col sticky top-0 md:h-screen shrink-0 z-20 shadow-2xl">
+        <div class="p-6 border-b border-pink-900/30">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-pink-900/30 border border-pink-500/30 text-pink-400 text-[10px] font-bold uppercase tracking-widest mb-4">
+                <i data-lucide="book-open" class="w-3 h-3"></i> L&D STANDARDIZATION
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight mb-2 pink-glow">
+                D5: Deploy Performance Support
+            </h1>
+            <p class="text-xs text-pink-200/60 font-medium">A Complete Implementation Guide</p>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto flex flex-col gap-1" id="nav-container">
+            <button onclick="switchMainTab('intro')" id="btn-intro" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="home" class="w-4 h-4"></i> Overview & Foundations
+            </button>
+            <button onclick="switchMainTab('sec1')" id="btn-sec1" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="info" class="w-4 h-4"></i> 1. What Is It?
+            </button>
+            <button onclick="switchMainTab('sec2')" id="btn-sec2" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="layers" class="w-4 h-4"></i> 2. Three Types of Support
+            </button>
+            <button onclick="switchMainTab('sec3')" id="btn-sec3" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="list-ordered" class="w-4 h-4"></i> 3. The D5 Process (8 Steps)
+            </button>
+            <button onclick="switchMainTab('sec4')" id="btn-sec4" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="brain-circuit" class="w-4 h-4"></i> 4. Key Frameworks (Flashcards)
+            </button>
+            <button onclick="switchMainTab('sec5')" id="btn-sec5" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i> 5. D5 Checklist
+            </button>
+            <button onclick="switchMainTab('sec6')" id="btn-sec6" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="users" class="w-4 h-4"></i> 6. Recommendations
+            </button>
+            <button onclick="switchMainTab('sec7')" id="btn-sec7" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="zap" class="w-4 h-4"></i> 7. Quick Reference
+            </button>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10 lg:p-12 h-full md:h-screen overflow-y-auto relative z-10 scroll-smooth">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- INTRO TAB -->
+            <div id="tab-intro" class="nav-content active fade-in space-y-8">
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden box-glow border-t-2 border-t-pink-500">
+                    <i data-lucide="quote" class="absolute top-6 right-6 w-16 h-16 text-pink-500/10"></i>
+                    <p class="text-xl md:text-2xl font-bold text-white leading-relaxed italic relative z-10">
+                        "Where improving worker performance is the primary goal — then the umbrella under which we work as learning professionals expands dramatically."
+                    </p>
+                    <p class="mt-4 text-pink-400 font-medium">— David Kelly</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-pink-500">
+                        <h3 class="text-pink-400 font-bold uppercase tracking-wider text-xs mb-2">The Shift</h3>
+                        <p class="text-slate-300 text-sm">From delivering training to delivering performance. Support is the bridge.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-rose-500">
+                        <h3 class="text-rose-400 font-bold uppercase tracking-wider text-xs mb-2">The Problem</h3>
+                        <p class="text-slate-300 text-sm">Employees are left to sink or swim after training. Support is an afterthought.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-fuchsia-500">
+                        <h3 class="text-fuchsia-400 font-bold uppercase tracking-wider text-xs mb-2">The Solution</h3>
+                        <p class="text-slate-300 text-sm">Three types: Materials, Systems, and People — all integrated from day one.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-purple-500">
+                        <h3 class="text-purple-400 font-bold uppercase tracking-wider text-xs mb-2">The Payoff</h3>
+                        <p class="text-slate-300 text-sm">Early wins &rarr; sustained effort &rarr; performance improvement &rarr; ROI.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6 mt-10">
+                    <h2 class="text-2xl font-bold text-white border-b border-pink-900/30 pb-2 flex items-center gap-2">
+                        <i data-lucide="building" class="w-6 h-6 text-pink-500"></i> Why D5 Exists: The Foundational Case
+                    </h2>
+                    <p class="text-slate-300 leading-relaxed">
+                        Once we make the paradigm shift from delivering training to delivering performance, the importance of D5 becomes immediately apparent. Most organisations invest substantial resources in creating and delivering learning experiences — and then leave participants to sink or swim when they return to their jobs. This is the equivalent of a software company spending millions developing a product but providing no customer support. No matter how good the product, people who cannot use it successfully will be dissatisfied — and will say so loudly.
+                    </p>
+                    
+                    <div class="bg-pink-900/20 border-l-2 border-pink-500 p-4 rounded-r text-pink-200 italic text-sm shadow-inner">
+                        "We seem to be unable to shake the formal-learning-event paradigm from our collective mindset… we fail to adequately design, build, and put in place the support infrastructure learners need to attain and maintain successful on-the-job performance." — Gottfredson & Mosher, 2014
+                    </div>
+
+                    <h3 class="text-lg font-bold text-white pt-4">The Three-Part Case for Performance Support</h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-800 shadow-sm bg-slate-900/50">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-950/80 text-pink-400">
+                                <tr><th class="p-4 border-b border-slate-800">The Gap</th><th class="p-4 border-b border-slate-800">The Evidence</th><th class="p-4 border-b border-slate-800">The Implication</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/50 text-slate-300">
+                                <tr>
+                                    <td class="p-4 font-medium text-white">There is a huge gap between mastering content in a learning event and being able to apply it effectively on the job.</td>
+                                    <td class="p-4">Gottfredson & Mosher (2011): This gap exists for even the most carefully designed learning programmes. Participants who succeeded in the classroom routinely fail in the first weeks of on-the-job application.</td>
+                                    <td class="p-4 text-pink-200 font-medium bg-pink-500/10">Performance support is not supplementary — it is the bridge between classroom success and job success. It should be designed before the programme, not after.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 font-medium text-white">Human memory is notoriously unreliable for procedural details.</td>
+                                    <td class="p-4">People are good at remembering the 'gist' of things but struggle to recall all the steps in correct order unless they perform them constantly. Even expert pilots who have completed hundreds of takeoffs have forgotten critical steps under pressure.</td>
+                                    <td class="p-4 text-pink-200 font-medium bg-pink-500/10">The right job aid, checklist, or reference tool can outperform human memory — not by replacing expertise, but by complementing it at the point of need.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 font-medium text-white">Performance dips temporarily when people try a new approach, even if that approach is ultimately superior.</td>
+                                    <td class="p-4">Changing a golf swing, restructuring a sales conversation, adopting a new coaching model — all produce initial performance dips. People who fail early are far less likely to persist.</td>
+                                    <td class="p-4 text-pink-200 font-medium bg-pink-500/10">Early wins driven by performance support &rarr; sustained effort &rarr; habit formation. Small wins have disproportionate power (Duhigg, 2012).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-xl border-t-4 border-t-rose-500 mt-6 relative overflow-hidden">
+                        <i data-lucide="check-square" class="absolute -right-4 -bottom-4 w-32 h-32 text-rose-500/10"></i>
+                        <h4 class="font-bold text-rose-300 mb-2 flex items-center gap-2">The Surgical Checklist Proof</h4>
+                        <p class="text-sm text-slate-300 mb-3 relative z-10">When Atul Gawande led a WHO team to reduce surgical complications, the solution was not more training — it was a simple 19-item three-part checklist. The result: major complications reduced by more than one-third and deaths reduced by almost half.</p>
+                        <p class="text-xs text-rose-200 font-semibold uppercase tracking-wider relative z-10 bg-rose-500/20 px-3 py-1.5 rounded inline-block border border-rose-500/30">If it works for surgeons, it works for your employees.</p>
+                        <p class="text-xs text-slate-400 mt-3 relative z-10">"Checklists seem able to defend anyone, even the experienced, against failure in many more tasks than we realised." — Atul Gawande</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-sec1" class="nav-content fade-in space-y-6">
+                <header class="border-b border-pink-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="info" class="w-8 h-8 text-pink-500"></i> 1. What Is Performance Support?
+                    </h2>
+                </header>
+
+                <p class="text-slate-300 text-lg">
+                    Performance support is anything that helps an employee do the right thing at the right time, every time. It spans the full spectrum from a handwritten sticky note to an AI-powered embedded guidance system. It includes materials, digital systems, and human beings.
+                </p>
+
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <div class="glass-card p-5 rounded-xl text-center">
+                        <div class="w-10 h-10 mx-auto bg-pink-500/20 text-pink-400 rounded-full flex items-center justify-center mb-3 font-bold border border-pink-500/30">1</div>
+                        <h4 class="font-bold text-white mb-1">About Performance</h4>
+                        <p class="text-xs text-slate-400">Not learning for its own sake. It must help an employee perform better at the moment they need to perform.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl text-center">
+                        <div class="w-10 h-10 mx-auto bg-pink-500/20 text-pink-400 rounded-full flex items-center justify-center mb-3 font-bold border border-pink-500/30">2</div>
+                        <h4 class="font-bold text-white mb-1">At Point of Need</h4>
+                        <p class="text-xs text-slate-400">Not as preparation for some future moment, but at the precise time and place the task is being performed.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl text-center">
+                        <div class="w-10 h-10 mx-auto bg-pink-500/20 text-pink-400 rounded-full flex items-center justify-center mb-3 font-bold border border-pink-500/30">3</div>
+                        <h4 class="font-bold text-white mb-1">Three Modalities</h4>
+                        <p class="text-xs text-slate-400">Encompasses fundamentally different types of support — materials/tools, systems/technology, and people.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-white mt-8 mb-4">When Is It Most Valuable?</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-900/50 p-4 border border-slate-800 rounded-lg flex gap-3 items-start"><i data-lucide="zap" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i><p class="text-sm text-slate-300"><strong class="block text-white">Mastering a new skill:</strong> Offloads 'what to do' so cognitive capacity handles 'how to do it well.'</p></div>
+                    <div class="bg-slate-900/50 p-4 border border-slate-800 rounded-lg flex gap-3 items-start"><i data-lucide="zap" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i><p class="text-sm text-slate-300"><strong class="block text-white">Infrequent tasks:</strong> Prevents dangerous errors of omission for rare procedures that decay from memory.</p></div>
+                    <div class="bg-slate-900/50 p-4 border border-slate-800 rounded-lg flex gap-3 items-start"><i data-lucide="zap" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i><p class="text-sm text-slate-300"><strong class="block text-white">Complex tasks:</strong> The mind can't hold all steps simultaneously. Checklists ensure correct sequence.</p></div>
+                    <div class="bg-slate-900/50 p-4 border border-slate-800 rounded-lg flex gap-3 items-start"><i data-lucide="zap" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i><p class="text-sm text-slate-300"><strong class="block text-white">Frequent changes:</strong> Job aids update 3-4x faster (US Coast Guard) and cheaper than formal training.</p></div>
+                    <div class="bg-slate-900/50 p-4 border border-slate-800 rounded-lg flex gap-3 items-start"><i data-lucide="zap" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i><p class="text-sm text-slate-300"><strong class="block text-white">Straightforward tasks:</strong> If an aid suffices, don't build a training programme (e.g. fast food workstations).</p></div>
+                    <div class="bg-slate-900/50 p-4 border border-slate-800 rounded-lg flex gap-3 items-start"><i data-lucide="zap" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i><p class="text-sm text-slate-300"><strong class="block text-white">High cost of error:</strong> Aviation, surgery, nuclear — all use checklists. Higher risk = higher need for support.</p></div>
+                </div>
+
+                <div class="glass-card border-l-4 border-l-fuchsia-500 p-5 mt-6">
+                    <h4 class="font-bold text-fuchsia-300 text-sm uppercase tracking-wider mb-2 flex items-center gap-2"><i data-lucide="graduation-cap" class="w-5 h-5"></i> The Teachable Moment Advantage</h4>
+                    <p class="text-sm text-slate-300">Performance support is itself a powerful form of learning because it provides relevant information at the 'teachable moment' — the exact time it is needed and wanted. Information acquired at the moment of genuine need is encoded more deeply and remembered more durably than information delivered in anticipation of future need during a training event.</p>
+                </div>
+            </div>
+
+            <div id="tab-sec2" class="nav-content fade-in space-y-8">
+                <header class="border-b border-pink-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="layers" class="w-8 h-8 text-pink-500"></i> 2. The Three Types of Support
+                    </h2>
+                    <p class="text-slate-400 mt-2">Effective D5 implementation draws on all three types in combination.</p>
+                </header>
+
+                <!-- Type 1 -->
+                <div class="glass-card p-6 border-t-2 border-t-blue-500">
+                    <div class="flex items-center gap-3 mb-4 border-b border-slate-800 pb-3">
+                        <div class="w-10 h-10 bg-blue-500/20 rounded-lg text-blue-400 flex items-center justify-center border border-blue-500/30"><i data-lucide="wrench" class="w-5 h-5"></i></div>
+                        <h3 class="text-xl font-bold text-white">Type 1: Materials & Tools</h3>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-4">Physical or digital resources accessed at the point of need. The most versatile and cost-effective form.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-slate-900/50 p-3 rounded border border-slate-800"><strong class="text-blue-300 block">Checklist</strong> Ensures critical steps are completed. Precise, not comprehensive.</div>
+                        <div class="bg-slate-900/50 p-3 rounded border border-slate-800"><strong class="text-blue-300 block">Step-by-Step Procedure</strong> Sequence matters. Visual cues dramatically improve usability.</div>
+                        <div class="bg-slate-900/50 p-3 rounded border border-slate-800"><strong class="text-blue-300 block">Embedded Design</strong> System ensures correct use (validating input). Most powerful form.</div>
+                        <div class="bg-slate-900/50 p-3 rounded border border-slate-800"><strong class="text-blue-300 block">Critical Info Card</strong> Key data (pricing, thresholds) needed at point of decision.</div>
+                        <div class="bg-slate-900/50 p-3 rounded border border-slate-800"><strong class="text-blue-300 block">How-To Video</strong> Best for hands-on tasks. Next best thing to live demo.</div>
+                        <div class="bg-slate-900/50 p-3 rounded border border-slate-800"><strong class="text-blue-300 block">Flow Chart</strong> Guides decision-making through discrete choices. Reduces cognitive burden.</div>
+                    </div>
+                </div>
+
+                <!-- Type 2 -->
+                <div class="glass-card p-6 border-t-2 border-t-fuchsia-500">
+                    <div class="flex items-center gap-3 mb-4 border-b border-slate-800 pb-3">
+                        <div class="w-10 h-10 bg-fuchsia-500/20 rounded-lg text-fuchsia-400 flex items-center justify-center border border-fuchsia-500/30"><i data-lucide="monitor-smartphone" class="w-5 h-5"></i></div>
+                        <h3 class="text-xl font-bold text-white">Type 2: Systems & Technology</h3>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-4">Digital platforms that deliver, manage, or automate support at scale.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                            <i data-lucide="server" class="w-5 h-5 text-fuchsia-500 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong class="text-fuchsia-300 text-sm block mb-1">Learning Transfer Systems</strong>
+                                <p class="text-xs text-slate-400">Automate reminders (spaced over 30-90 days), goal tracking, and manager dashboards to see who is engaging and who has gone dark.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-fuchsia-500 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong class="text-fuchsia-300 text-sm block mb-1">The GPS Model</strong>
+                                <p class="text-xs text-slate-400">Technology should act like GPS: specify destination, guide step-by-step, detect deviation in real-time, and instantly re-route (not wait until the end to assess).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                            <i data-lucide="share-2" class="w-5 h-5 text-fuchsia-500 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong class="text-fuchsia-300 text-sm block mb-1">Social/Collaborative Tech</strong>
+                                <p class="text-xs text-slate-400">Shared communities for peer coaching, crowdsourced best practices, or video coaching (e.g., Allego) enabling asynchronous feedback.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Type 3 -->
+                <div class="glass-card p-6 border-t-2 border-t-rose-500">
+                    <div class="flex items-center gap-3 mb-4 border-b border-slate-800 pb-3">
+                        <div class="w-10 h-10 bg-rose-500/20 rounded-lg text-rose-400 flex items-center justify-center border border-rose-500/30"><i data-lucide="users" class="w-5 h-5"></i></div>
+                        <h3 class="text-xl font-bold text-white">Type 3: People</h3>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-4">Human capabilities no system can replicate: empathy, wisdom, encouragement, collaborative problem-solving.</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-rose-950/30 p-4 rounded-xl border border-rose-900/50">
+                            <strong class="text-rose-300 text-sm block mb-1">1. Managers (Most Influential)</strong>
+                            <p class="text-xs text-slate-400">They need support too. Provide concise, efficient, action-oriented guides (e.g., 3 specific questions for a 5-min pre-training call).</p>
+                        </div>
+                        <div class="bg-rose-950/30 p-4 rounded-xl border border-rose-900/50">
+                            <strong class="text-rose-300 text-sm block mb-1">2. Facilitators</strong>
+                            <p class="text-xs text-slate-400">Extend accountability beyond the classroom. Shift from 'sage on the stage' to 'guide by the side' tracking cohort follow-through.</p>
+                        </div>
+                        <div class="bg-rose-950/30 p-4 rounded-xl border border-rose-900/50">
+                            <strong class="text-rose-300 text-sm block mb-1">3. Peers & Communities</strong>
+                            <p class="text-xs text-slate-400">Set up infrastructure <em>before</em> leaving the class. Reconvene at 30/60/90 days to share 1 success, 1 challenge, 1 lesson.</p>
+                        </div>
+                        <div class="bg-rose-950/30 p-4 rounded-xl border border-rose-900/50">
+                            <strong class="text-rose-300 text-sm block mb-1">4. Designated Coaches</strong>
+                            <p class="text-xs text-slate-400">Provide structured ACTION conversations over 12 weeks. Feedback is the oxygen of support—ignoring effort demotivates.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-sec3" class="nav-content fade-in space-y-6">
+                <header class="border-b border-pink-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-8 h-8 text-pink-500"></i> 3. The D5 Process (8 Steps)
+                    </h2>
+                    <p class="text-slate-400 mt-2 text-sm">How to design, deploy, and continuously improve performance support.</p>
+                </header>
+
+                <div class="space-y-3">
+                    
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step1')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">1</span> Identify Support Opportunities Before Designing</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step1" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-2">
+                                <p>Talk to the people who perform the work being taught — not just designers. Discover friction points:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Interview current employees: Where did they struggle initially?</li>
+                                    <li>Interview recent trainees: What was unclear in the real work environment?</li>
+                                    <li><strong>Find unofficial aids:</strong> Have employees created their own sticky notes or spreadsheets? Systematise these.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step2')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">2</span> Design Support Before (or Alongside) Training</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step2" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-3">
+                                <p><strong>Rule: Create the job aid first, then teach people how to use it.</strong></p>
+                                <p class="text-xs">This clarifies exactly what on-the-job performance looks like. Moving content out of instruction and into the support system reduces cognitive load in the classroom and frees time for practice.</p>
+                                <div class="bg-amber-900/20 border-l-2 border-amber-500 p-3 rounded text-xs text-amber-200">
+                                    <strong>Design Sequencing Rule:</strong> Performance support should be a required checklist item for approving any learning design. If deemed unnecessary, require a written justification.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step3')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">3</span> Introduce Support Throughout Instruction</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step3" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-2">
+                                <p>'Oh, by the way, you may find this useful' at the end is the wrong approach.</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Every practice exercise should be conducted with the job aid available.</li>
+                                    <li>Facilitators must model using the support tools to normalise their use.</li>
+                                    <li>At the end of a segment, ask: "If you needed to do this tomorrow and forgot, where would you turn?" Answer: The job aid.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step4')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">4</span> Apply the 7 Characteristics of Great Support</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step4" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">1. Readily Available:</strong> Accessible at exact time/place of task.</div>
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">2. Specific:</strong> Reminders of only critical steps, not comprehensive.</div>
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">3. Practical:</strong> Designed for actual job conditions/time limits.</div>
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">4. Clear:</strong> Understood quickly. Visuals beat words.</div>
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">5. Economical:</strong> Finding info must take &lt; 30 seconds.</div>
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">6. Effective:</strong> Must represent best practices. Pilot test it!</div>
+                                    <div class="bg-slate-900/80 p-2 border border-slate-700 rounded"><strong class="text-pink-300">7. Current:</strong> Easy to update as procedures change.</div>
+                                </div>
+                                <p class="mt-3 text-[11px] italic text-rose-300">Note: Training binders are NOT job aids. They are unsearchable and collect dust.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step5')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">5</span> Design Manager Performance Support</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step5" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-2">
+                                <p>Managers are the most influential but least prepared. The "Manager Support Kit" must include:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li><strong class="text-white">Programme Brief:</strong> 1-page summary of business need and conditions of satisfaction.</li>
+                                    <li><strong class="text-white">Pre-Training Guide:</strong> 3-5 specific questions for a 5-min prep call.</li>
+                                    <li><strong class="text-white">Post-Training Guide:</strong> Questions for immediate debrief (What will you do differently?).</li>
+                                    <li><strong class="text-white">Observation Checklist:</strong> 8-10 observable behaviors to look for on the job.</li>
+                                    <li><strong class="text-white">30/60/90 Day Prompts:</strong> Calendar reminders to check in on progress.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step6')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">6</span> Deploy Technology-Based Systems for Scale</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step6" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-2">
+                                <p>Manual processes break down at scale. Use Learning Transfer Systems to automate:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Reminders spaced over 30-90 days (steepest part of forgetting curve).</li>
+                                    <li>Goal setting and tracking visible to managers.</li>
+                                    <li>Dashboards to see who is engaging and who went dark.</li>
+                                    <li>Automated collection of achievement evidence (Phase IV finish line).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step7')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">7</span> Establish Peer Learning Communities</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step7" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-2">
+                                <p>Don't leave networking to chance. Participants' actions rarely match good intentions.</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Establish the infrastructure (Slack/Teams) <em>during</em> the programme.</li>
+                                    <li>Assign a community manager; without one, communities die quickly.</li>
+                                    <li>Schedule reconvening sessions (30/60/90 days) to share 1 success, 1 challenge, 1 lesson.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <button onclick="toggleAccordion('step8')" class="w-full p-4 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center text-pink-400 text-sm border border-pink-500/30 shrink-0">8</span> Pilot Test, Collect Feedback, Improve</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 accordion-icon shrink-0"></i>
+                        </button>
+                        <div id="step8" class="accordion-content bg-black/40 px-4 pb-4 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-2">
+                                <p>The first version of a job aid is always wrong. The real environment reveals what was missed.</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li><strong>Pilot test</strong> under actual job conditions with 3-5 users. Observe struggles.</li>
+                                    <li><strong>Post-deployment review:</strong> 3 months later, ask users what was missing/confusing.</li>
+                                    <li><strong>Crowdsource:</strong> Systematically collect personal job aids created by employees and distribute the best ones.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="tab-sec4" class="nav-content fade-in space-y-6">
+                <header class="border-b border-pink-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="brain-circuit" class="w-8 h-8 text-pink-500"></i> 4. Key Frameworks & Research
+                    </h2>
+                    <p class="text-pink-300/70 mt-2 text-sm">Click any card to flip and explore the frameworks.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-pink-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-pink-900/10">
+                                <i data-lucide="layers" class="w-12 h-12 text-pink-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Whole Product Concept</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Satisfaction & Experience</p>
+                                <div class="mt-auto pt-4 text-[11px] text-pink-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-pink-500/50 bg-[#020617] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-pink-300 font-bold mb-3 border-b border-pink-900/50 pb-2 text-sm">The Whole Product Concept</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Satisfaction depends on the whole experience, including support availability. High-quality support improves ability to use &rarr; satisfaction &rarr; positive word-of-mouth &rarr; future engagement. Absent support causes the reverse cascade.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-blue-900/10">
+                                <i data-lucide="trending-up" class="w-12 h-12 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Early Wins Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Duhigg (2012)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-pink-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#020617] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm">The Early Wins Model</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Small wins have enormous power. Support reduces the barrier to initial application, driving early success. Employees experiencing early success persist; those failing early give up.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-emerald-900/10">
+                                <i data-lucide="check-square" class="w-12 h-12 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Checklist Manifesto</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Gawande (2008)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-pink-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#020617] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm">Checklist Manifesto</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">WHO surgical checklist reduced deaths by ~50%. Checklists must be precise, focus only on critical steps, and be tested. Lesson: No team is too expert to use a checklist.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-purple-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-purple-900/10">
+                                <i data-lucide="repeat" class="w-12 h-12 text-purple-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Deliberate Practice</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Ericsson et al.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-pink-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-purple-500/50 bg-[#020617] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-3 border-b border-purple-900/50 pb-2 text-sm">Deliberate Practice</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Expertise requires focused repetition with feedback. Takes 1-3 months of daily practice for behavior to become automatic. Support facilitates quality practice during this critical formation period.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-amber-900/10">
+                                <i data-lucide="arrow-up-right" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Progress Principle</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Amabile & Kramer</p>
+                                <div class="mt-auto pt-4 text-[11px] text-pink-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#020617] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm">The Progress Principle</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Making progress in meaningful work is the #1 predictor of motivation. Support increases successful application (progress). Manager acknowledgement signals progress matters. Ignored effort destroys motivation.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-fuchsia-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-fuchsia-900/10">
+                                <i data-lucide="monitor-play" class="w-12 h-12 text-fuchsia-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Video Matches Audio</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Alignment Principle</p>
+                                <div class="mt-auto pt-4 text-[11px] text-pink-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-fuchsia-500/50 bg-[#020617] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-fuchsia-300 font-bold mb-3 border-b border-fuchsia-900/50 pb-2 text-sm">Video Matches Audio</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">What managers say (audio) must match what they do and what the system rewards (video). If leaders send mixed signals, training investment is wasted and cynicism grows.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="tab-sec5" class="nav-content fade-in space-y-6">
+                <header class="border-b border-pink-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-8 h-8 text-pink-500"></i> 5. D5 Checklist (Exhibit D5.1)
+                    </h2>
+                    <p class="text-slate-400 mt-2 text-sm">Verify performance support is integral, not an afterthought.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <div class="glass-card overflow-hidden">
+                        <div class="bg-pink-900/20 px-5 py-3 border-b border-pink-900/40 font-bold text-white">Design Integration</div>
+                        <div class="p-5 space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Opportunities identified via interviews with workers, trainees, and managers.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Support (min. a job aid) designed alongside training, not after.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Consistent terminology between instruction and support tools.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Tools pilot-tested under actual job conditions and revised before rollout.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Decision to omit support is an active, reasoned choice, not an oversight.</span></label>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <div class="bg-pink-900/20 px-5 py-3 border-b border-pink-900/40 font-bold text-white">During Instruction</div>
+                        <div class="p-5 space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Job aids introduced and actively used during instruction.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Practice exercises conducted using the actual on-the-job support tools.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Responsibility for finding answers shifts progressively from facilitator to learner via the tools.</span></label>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <div class="bg-pink-900/20 px-5 py-3 border-b border-pink-900/40 font-bold text-white">Post-Programme (Materials & Systems)</div>
+                        <div class="p-5 space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Learners provided with aids, templates, decision guides to reinforce application.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Tech-based reminder/accountability system in place (spaced over 30-90 days).</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Mechanism exists for tracking goals, visible to participant and manager.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Peer learning community established before programme ends.</span></label>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden">
+                        <div class="bg-pink-900/20 px-5 py-3 border-b border-pink-900/40 font-bold text-white">People-Based Support & Improvement</div>
+                        <div class="p-5 space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Managers receive concise, action-oriented coaching guides.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Feedback mechanism ensures timely responses to progress updates.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Former participants surveyed at 3 months: Did they get needed support?</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-pink-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Defined owner reviews/maintains all support materials for currency.</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-sec6" class="nav-content fade-in space-y-8">
+                <header class="border-b border-pink-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-pink-500"></i> 6. Recommendations
+                    </h2>
+                    <p class="text-pink-300/70 mt-2 text-sm">Scroll horizontally and click to flip the flashcards for detailed, actionable steps.</p>
+                </header>
+
+                <!-- For L&D Leaders -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20 shadow-lg">
+                            <i data-lucide="user-check" class="w-5 h-5 text-blue-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">For L&D Leaders</h3>
+                    </div>
+                    
+                    <div class="flex overflow-x-auto snap-x hide-scrollbar gap-4 pb-6 px-2 -mx-2">
+                        
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">1</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Require Discussion</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">In every plan</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Require structured discussion of support in every plan. If skipped, require written justification.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">2</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Include All 3 Types</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Materials, Systems, People</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Include Materials, Systems, and People support in every significant programme.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">3</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Design Sequence</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Aids first, then training</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Design job aids first, then design training to teach their use.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">4</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Pilot Test</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Actual conditions</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Pilot test every job aid in actual job conditions before rollout.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track 2: Line Leaders -->
+                <div class="mt-4">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 shadow-lg">
+                            <i data-lucide="building" class="w-5 h-5 text-emerald-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">For Line Leaders</h3>
+                    </div>
+                    
+                    <div class="flex overflow-x-auto snap-x hide-scrollbar gap-4 pb-6 px-2 -mx-2">
+                        
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">1</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Review Plans</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Confirm resources</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Review learning plans: confirm they include specific resources for post-training support.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">2</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Reject Bad Proposals</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">No strategy = reject</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Reject any proposal lacking a performance support strategy.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/10">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">3</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Challenge L&D</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Demand innovation</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#020617] p-6 flex flex-col justify-center text-center">
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Challenge L&D to be as innovative with internal support as product teams are with customer support.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-sec7" class="nav-content fade-in space-y-6">
+                <header class="border-b border-pink-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="zap" class="w-8 h-8 text-amber-500"></i> 7. Quick Reference
+                    </h2>
+                </header>
+
+                <div class="glass-card rounded-xl border border-pink-900/40 overflow-hidden mb-8">
+                    <div class="bg-pink-900/20 px-5 py-4 border-b border-pink-900/40 font-bold text-white">Common Mistakes vs. Right Approach</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs md:text-sm">
+                            <thead class="bg-black/40 text-pink-300 border-b border-pink-900/30">
+                                <tr><th class="p-4 w-1/2">Common Mistake</th><th class="p-4 w-1/2">The Right Approach</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 text-slate-300">
+                                <tr><td class="p-4">Mentioning job aids only at the end ("Oh, by the way...").</td><td class="p-4 text-emerald-400 font-medium">Introduce & actively use tools throughout instruction.</td></tr>
+                                <tr><td class="p-4">Assuming the training binder IS the performance support.</td><td class="p-4 text-emerald-400 font-medium">Binders are for instruction. Redesign into scannable, task-specific aids.</td></tr>
+                                <tr><td class="p-4">Designing support after instruction is finalized.</td><td class="p-4 text-emerald-400 font-medium">Design support first/parallel. The aid defines what on-the-job perf looks like.</td></tr>
+                                <tr><td class="p-4">Deploying tools without pilot testing.</td><td class="p-4 text-emerald-400 font-medium">Always pilot test under actual job conditions with actual users.</td></tr>
+                                <tr><td class="p-4">Giving managers general encouragement, not specific guidance.</td><td class="p-4 text-emerald-400 font-medium">Give a specific process, questions, scripts, and timelines.</td></tr>
+                                <tr><td class="p-4">Leaving peer communities to chance post-programme.</td><td class="p-4 text-emerald-400 font-medium">Establish infrastructure & assign manager before class ends.</td></tr>
+                                <tr><td class="p-4">Stopping support activity after 30 days.</td><td class="p-4 text-emerald-400 font-medium">Support must span the 1-3 month habit formation period.</td></tr>
+                                <tr><td class="p-4">Ignoring participant requests for feedback.</td><td class="p-4 text-emerald-400 font-medium">Feedback is oxygen. Ignored effort demotivates. Respond timely.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center p-8 md:p-12 border border-pink-500/30 rounded-[2rem] bg-gradient-to-b from-pink-900/20 to-black/40 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-pink-500 to-transparent opacity-50"></div>
+                    <h3 class="text-pink-400 uppercase tracking-widest font-black text-xs md:text-sm mb-6 pink-glow">D5 in One Paragraph</h3>
+                    <p class="text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl mx-auto font-medium">
+                        The Fifth Discipline is to deploy active, ongoing performance support after the traditional 'course' is over. Once we shift from delivering training to delivering performance, D5 becomes indispensable. Performance support — encompassing materials, systems, and people — extends learning, increases early wins that sustain motivation, reduces cognitive burden, and provides feedback for deliberate practice. It must be an integral part of every initiative, introduced during instruction, and maintained for the 1-3 months required to form automatic habits.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Tab switching logic
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.nav-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            if(target) {
+                // Force reflow for animation
+                void target.offsetWidth; 
+                target.classList.add('active');
+            }
+            
+            const btn = document.getElementById(`btn-${tabId}`);
+            if(btn) btn.classList.add('active');
+
+            if (window.innerWidth < 768) {
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Accordion logic
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                content.style.maxHeight = null;
+            } else {
+                content.classList.add('expanded');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
