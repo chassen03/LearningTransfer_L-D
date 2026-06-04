@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D2: Design the Complete Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Premium Yellow/Amber Dark Theme */
+        body {
+            background-color: #0f172a; /* slate-900 */
+            color: #cbd5e1; /* slate-300 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 10px; } /* amber-700 */
+        ::-webkit-scrollbar-thumb:hover { background: #d97706; } /* amber-600 */
+
+        /* Animations & Glows */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .yellow-glow { text-shadow: 0 0 20px rgba(245, 158, 11, 0.5); }
+        .box-glow { box-shadow: 0 0 30px rgba(245, 158, 11, 0.15), inset 0 0 20px rgba(245, 158, 11, 0.05); }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7); /* slate-800 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.2); /* amber-500 */
+        }
+
+        /* Navigation */
+        .nav-content { display: none; }
+        .nav-content.active { display: block; }
+        
+        .nav-btn.active {
+            background: rgba(245, 158, 11, 0.15); /* amber-500 */
+            color: #fbbf24; /* amber-400 */
+            border-left-color: #f59e0b; /* amber-500 */
+        }
+
+        /* Accordions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+            opacity: 0;
+        }
+        .accordion-content.expanded {
+            opacity: 1;
+        }
+        .accordion-icon { transition: transform 0.3s ease; }
+        .expanded .accordion-icon { transform: rotate(180deg); }
+
+        /* Background Pattern */
+        .bg-mesh {
+            background-image: radial-gradient(at 0% 0%, rgba(180, 83, 9, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.1) 0px, transparent 50%);
+        }
+
+        /* Flashcard & Horizontal Scroll Design Principles */
+        .perspective { perspective: 1000px; }
+        .transform-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card.flipped .transform-3d { transform: rotateY(180deg); }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-mesh relative overflow-hidden">
+
+    <!-- Background Accents -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-amber-900/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-yellow-800/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-80 bg-slate-900/80 backdrop-blur-xl border-r border-amber-900/30 flex flex-col sticky top-0 md:h-screen shrink-0 z-20 shadow-2xl">
+        <div class="p-6 border-b border-amber-900/30">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-amber-900/30 border border-amber-500/30 text-amber-400 text-[10px] font-bold uppercase tracking-widest mb-4">
+                <i data-lucide="book-open" class="w-3 h-3"></i> L&D STANDARDIZATION GUIDE
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight mb-2 yellow-glow">
+                D2: Design the Complete Experience
+            </h1>
+            <p class="text-xs text-amber-200/60 font-medium">A Complete Step-by-Step Implementation Guide</p>
+            <p class="text-[10px] text-slate-500 mt-1">Based on The Six Disciplines of Breakthrough Learning</p>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto flex flex-col gap-1" id="nav-container">
+            <button onclick="switchMainTab('intro')" id="btn-intro" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="home" class="w-4 h-4"></i> Overview & Summary
+            </button>
+            <button onclick="switchMainTab('sec1')" id="btn-sec1" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i> 1. Why D2 Exists
+            </button>
+            <button onclick="switchMainTab('sec2')" id="btn-sec2" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="git-merge" class="w-4 h-4"></i> 2. Four-Phase Process
+            </button>
+            <button onclick="switchMainTab('sec3')" id="btn-sec3" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="list-ordered" class="w-4 h-4"></i> 3. The D2 Process (9 Steps)
+            </button>
+            <button onclick="switchMainTab('sec4')" id="btn-sec4" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="layers" class="w-4 h-4"></i> 4. Key Frameworks
+            </button>
+            <button onclick="switchMainTab('sec5')" id="btn-sec5" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i> 5. D2 Checklist
+            </button>
+            <button onclick="switchMainTab('sec6')" id="btn-sec6" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="users" class="w-4 h-4"></i> 6. Recommendations
+            </button>
+            <button onclick="switchMainTab('sec7')" id="btn-sec7" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="zap" class="w-4 h-4"></i> 7. Quick Reference
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 lg:p-12 h-full md:h-screen overflow-y-auto relative z-10 scroll-smooth">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- INTRO TAB -->
+            <div id="tab-intro" class="nav-content active fade-in space-y-8">
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden box-glow border-t-2 border-t-amber-500">
+                    <i data-lucide="quote" class="absolute top-6 right-6 w-16 h-16 text-amber-500/10"></i>
+                    <p class="text-xl md:text-2xl font-bold text-white leading-relaxed italic relative z-10">
+                        "If you can't describe what you are doing as a process, you don't know what you're doing."
+                    </p>
+                    <p class="mt-4 text-amber-400 font-medium">— W. Edwards Deming</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-amber-500">
+                        <h3 class="text-amber-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4"></i> Phase I</h3>
+                        <p class="text-white font-bold mb-1">Preparation</p>
+                        <p class="text-slate-400 text-sm">"Prepare learner, environment, and learning plan."</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-yellow-500">
+                        <h3 class="text-yellow-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Phase II</h3>
+                        <p class="text-white font-bold mb-1">Guided Learning</p>
+                        <p class="text-slate-400 text-sm">Structured instruction with adult learning principles.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-orange-500">
+                        <h3 class="text-orange-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Phase III</h3>
+                        <p class="text-white font-bold mb-1">Transfer & Apply</p>
+                        <p class="text-slate-400 text-sm">The weakest link — and greatest opportunity.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-lime-500">
+                        <h3 class="text-lime-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4"></i> Phase IV</h3>
+                        <p class="text-white font-bold mb-1">Achievement</p>
+                        <p class="text-slate-400 text-sm">Recognise progress. Redefine the finish line.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <div id="tab-sec1" class="nav-content fade-in space-y-8">
+                <header class="border-b border-amber-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="lightbulb" class="w-8 h-8 text-amber-400"></i> 1. Why D2 Exists: The Core Paradigm Shift
+                    </h2>
+                </header>
+                
+                <p class="text-slate-300 leading-relaxed text-lg">
+                    The Second Discipline is built on a single, non-negotiable insight: learning is not an event — it is a process. The moment an L&D team treats training as a one-time event with a clear start and end point, it has already surrendered most of the value the initiative could create.
+                </p>
+
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold text-white">The Event Paradigm vs. Process Thinking</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        W. Edwards Deming's transformation of manufacturing — from craft-based, variable output to reliable, high-quality, process-driven production — is the direct analogy for what D2 asks L&D professionals to do. Corporate learning fits the definition of a process: a series of steps that transforms inputs (people, time, materials) into value-added outputs (improved performance). Like any business process, its quality is only as good as its weakest link.
+                    </p>
+
+                    <div class="overflow-x-auto mt-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-amber-900/50 bg-amber-900/10">
+                                    <th class="p-3 text-sm font-bold text-white">The Event Paradigm (Old)</th>
+                                    <th class="p-3 text-sm font-bold text-amber-400">The Process Paradigm (D2)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-slate-300 divide-y divide-amber-900/20">
+                                <tr>
+                                    <td class="p-3">Training is a discrete event with a start and end date.</td>
+                                    <td class="p-3">Training is a four-phase process that begins before the classroom and ends with demonstrated on-the-job improvement.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">L&D's job ends when the class ends.</td>
+                                    <td class="p-3">L&D actively manages all four phases, including the post-training transfer period.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">Certificates and credit awarded at the end of class.</td>
+                                    <td class="p-3">Certificates and credit awarded only after demonstrated application on the job.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">Managers are bystanders; training is a 'training thing.'</td>
+                                    <td class="p-3">Managers are active participants in Phases I, III, and IV — their involvement is a design requirement.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">'Learning objectives' define success.</td>
+                                    <td class="p-3">'Business outcomes achieved on the job' define success.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">Transfer is hoped for, not managed.</td>
+                                    <td class="p-3">Transfer is planned, resourced, monitored, and recognised.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-amber-900/20 border-l-2 border-amber-500 p-4 rounded-r text-amber-200 italic mt-4">
+                        "When learning organizations focus all their attention, resources, and energy on the 'event,' they sub-optimize learning's potential and add to the learning scrap heap." — Jefferson, Pollock & Wick, 2015
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mt-8">The Business Case: What the Data Says</h3>
+                    <ul class="space-y-2 list-disc list-inside text-slate-300 ml-2">
+                        <li>At the United Brotherhood of Carpenters (UBC), before applying the 4-phase complete experience model, transfer rate was 35%. After redesigning to encompass all four phases, the transfer rate rose to 80% — more than double.</li>
+                        <li>Research by Brinkerhoff and Montesino (1995) found that participants who had manager discussions before and after training reported significantly higher levels of skill application.</li>
+                        <li>Feldstein and Boothman (1997) found that 75% of high-performance learners reported their supervisors had expressed expectations of improved performance, versus only 25% of low performers.</li>
+                        <li>Newton (2014) found a strong correlation between pre-training manager discussion and manager assessment of impact three months later.</li>
+                    </ul>
+
+                    <div class="glass-card p-8 rounded-2xl border border-amber-500/50 box-glow text-center mt-8">
+                        <h4 class="text-amber-400 font-bold uppercase tracking-widest text-xs mb-4 flex justify-center items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> The Fundamental Equation</h4>
+                        <p class="text-2xl md:text-3xl font-black text-white mb-4 tracking-tight">Learning × Transfer = Results</p>
+                        <p class="text-amber-100/80 text-sm">Even world-class learning produces zero results if transfer is zero. The event paradigm systematically neglects Phase III — the transfer phase — which is simultaneously the weakest link and the greatest opportunity for improvement in corporate L&D.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div id="tab-sec2" class="nav-content fade-in space-y-8">
+                <header class="border-b border-amber-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="git-merge" class="w-8 h-8 text-amber-400"></i> 2. The Four-Phase Learning-to-Performance Process
+                    </h2>
+                </header>
+
+                <p class="text-slate-300 leading-relaxed text-lg">
+                    Every learning initiative — regardless of format, content, or audience — passes through four phases on its way to creating business value. Designing the complete experience means deliberately planning, resourcing, and managing all four phases.
+                </p>
+
+                <div class="grid grid-cols-1 gap-4 mt-6">
+                    <div class="glass-card p-5 rounded-xl border border-amber-900/50 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-amber-900/50 rounded-lg flex items-center justify-center text-amber-400 font-black text-xl border border-amber-500/30">I</div>
+                        <div>
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">PHASE</p>
+                            <p class="text-white font-medium">Preparation: Prepare the Learner, Plan, and Environment</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border border-amber-900/50 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-yellow-900/50 rounded-lg flex items-center justify-center text-yellow-400 font-black text-xl border border-yellow-500/30">II</div>
+                        <div>
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">PHASE</p>
+                            <p class="text-white font-medium">Guided Learning: Structured Instruction</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border border-amber-900/50 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-orange-900/50 rounded-lg flex items-center justify-center text-orange-400 font-black text-xl border border-orange-500/30">III</div>
+                        <div>
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">PHASE</p>
+                            <p class="text-white font-medium">Transfer and Application: The Rubber Meets the Road</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border border-amber-900/50 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-lime-900/50 rounded-lg flex items-center justify-center text-lime-400 font-black text-xl border border-lime-500/30">IV</div>
+                        <div>
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">PHASE</p>
+                            <p class="text-white font-medium">Achieving Improvements: Recognise and Reinforce Progress</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-slate-800/50 p-6 rounded-xl border border-slate-700">
+                    <p class="text-slate-300 mb-4">Each phase contributes to how participants answer two critical questions:</p>
+                    <ul class="space-y-2 list-disc list-inside text-slate-300">
+                        <li><strong>"Can I?"</strong> — Do participants have the knowledge, skill, and confidence to perform the new behaviour?</li>
+                        <li><strong>"Will I?"</strong> — Are participants motivated to apply what they learned, and does their work environment support it?</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card p-6 rounded-xl border-l-4 border-l-amber-500 mt-6">
+                    <h4 class="text-amber-400 font-bold text-sm uppercase tracking-wider mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> The Logic Map Must Cover All Four Phases</h4>
+                    <p class="text-slate-200 text-sm">When you expand the logic map (introduced in D1) to cover all four phases, you make explicit exactly what activities are needed at each stage — who is responsible, what resources are required, and what outcomes are expected. Every programme should have a logic map that covers all four phases before design work begins.</p>
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div id="tab-sec3" class="nav-content fade-in space-y-6">
+                <header class="border-b border-amber-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-8 h-8 text-amber-400"></i> 3. The D2 Process: Step-by-Step
+                    </h2>
+                    <p class="text-slate-400 mt-2">The following steps describe how to execute D2 in the most rigorous, impactful way possible. These steps apply to every learning initiative — regardless of size, format, or delivery method.</p>
+                </header>
+
+                <!-- Accordions for the 9 Steps -->
+                <div class="space-y-3">
+                    
+                    <!-- Step 1 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step1')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">1</span> Build the Four-Phase Logic Map Before Designing Anything</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step1" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>The logic map from D1 must be expanded to include specific activities, outputs, and responsibilities in all four phases. This is the master design document that prevents the event mindset from creeping back in.</p>
+                                
+                                <div class="overflow-x-auto border border-amber-900/30 rounded">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-amber-900/20 text-xs uppercase text-amber-400">
+                                            <tr><th class="p-2">Phase</th><th class="p-2">What to Plan in the Logic Map</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20 text-xs">
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase I — Preparation</td><td class="p-2 text-slate-400">Who selects participants? What pre-work is assigned? What does the invitation say? What manager briefing is provided? What environmental factors need to be addressed?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase II — Guided Learning</td><td class="p-2 text-slate-400">What instructional methods are used? How is the pre-work built into the learning? How is relevance to real work demonstrated? Where is practice time?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase III — Transfer & Application</td><td class="p-2 text-slate-400">What job aids/performance support are deployed? What is the manager's post-programme role? What accountability processes are in place? Who monitors transfer progress?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase IV — Achievement</td><td class="p-2 text-slate-400">What is the new 'finish line'? How is progress tracked and recognised? How is completion formally defined and awarded?</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="bg-amber-900/20 p-4 rounded text-xs">
+                                    <strong class="text-amber-400 flex items-center gap-1 mb-1"><i data-lucide="info" class="w-4 h-4"></i> Design Review Gate</strong>
+                                    <ul class="space-y-1">
+                                        <li>• Before any programme proceeds to facilitation or production, review the logic map to confirm all four phases have been addressed.</li>
+                                        <li>• If any phase has no planned activities or responsible parties, it is not ready.</li>
+                                        <li>• The logic map should be developed collaboratively with the business sponsor — not created in isolation by the L&D team.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step2')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">2</span> Ensure Participant Selection Is Rigorous (Phase I — Selection)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step2" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>The wrong people in the programme undermine everyone's experience and waste organisational resources. 'Right people on the bus' is not a cliché — it is a design requirement.</p>
+                                <p class="font-bold text-white">Selection criteria should be based on:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>The participant's current role and whether the learning is directly applicable to it.</li>
+                                    <li>The participant's readiness — do they have the prerequisite knowledge and experience to benefit?</li>
+                                    <li>Strategic prioritisation — which participants, if they improve performance, will create the most business value?</li>
+                                    <li>Manager endorsement — has the participant's manager confirmed this is an appropriate investment of time?</li>
+                                </ul>
+                                <div class="bg-amber-900/20 border-l-2 border-amber-500 p-3 text-xs text-amber-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> Common Mistake</strong>
+                                    Open enrolment programmes with no selection criteria often attract the 'voluntarily available' — not the 'strategically important.' The result is lower engagement, lower transfer, and lower ROI. Where the programme matters to the business, make selection deliberate.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step3')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">3</span> Design the Invitation and Communication for Maximum Priming Effect (Phase I)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step3" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>The first communication a participant receives about a programme shapes their expectations, and expectations are self-fulfilling. The priming effect is so powerful that changing just two words in a course description has been shown to significantly change participants' engagement and reported value (Banks, 2014; Kelley, 1950).</p>
+                                
+                                <h4 class="font-bold text-white">The WIIFM Principle: Features Tell, Benefits Sell</h4>
+                                <p class="text-xs">Most course descriptions are written in features (what the programme is, how long it is, who facilitates it, what topics it covers). This is the wrong approach. Adults are motivated to learn things they believe will be of practical benefit in their lives and careers (Knowles, Holton, & Swanson, 2011). Descriptions must lead with benefits.</p>
+
+                                <div class="overflow-x-auto border border-amber-900/30 rounded">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2 w-1/2">Feature-Focused (Wrong)</th><th class="p-2 w-1/2">Benefit-Focused (Right)</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 text-red-300/80 italic">'Strategic Cost Management is a two-day course combining instructional and hands-on learning.'</td><td class="p-2 text-emerald-300/80 italic">'Take the strain out of composing any kind of document! Get a quick and easy method for tackling letters, memos, reports, and appraisals — and save time by focusing on what to write, not how.'</td></tr>
+                                            <tr><td class="p-2 text-red-300/80 italic">'You will learn to: identify data sources, distinguish between price and cost, apply cost models...'</td><td class="p-2 text-emerald-300/80 italic">'You will: close more negotiations by understanding total cost of ownership, build credibility with suppliers by speaking their language, save significant time on contract reviews.'</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <p class="font-bold text-white text-xs">What good invitations and course descriptions must do:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Lead with the 'why' — the business outcome and the WIIFM for the participant.</li>
+                                    <li>Set expectations that this is a learning initiative, not just a class — mention the application phase explicitly.</li>
+                                    <li>State clearly what participants are expected to do after the programme, not just during it.</li>
+                                    <li>Use language that signals value, not obligation. 'You're invited to...' rather than 'You are required to attend...'</li>
+                                    <li>Consider more creative invitations for strategically vital programmes — personal video from a senior leader, testimonials from previous participants, high-energy positioning.</li>
+                                </ul>
+
+                                <div class="bg-blue-900/20 p-4 rounded text-xs border-l-2 border-blue-500 text-blue-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="info" class="w-4 h-4"></i> Practical Action</strong>
+                                    <ul class="space-y-1">
+                                        <li>• Review every existing course description and invitation using this test: if you read it without knowing what the programme was, would you understand why it matters and what it will do for you?</li>
+                                        <li>• Rewrite any description that leads with features. Move benefits to the first two sentences.</li>
+                                        <li>• Include a specific statement of what participants are expected to apply on the job after the programme.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step4')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">4</span> Design and Require Meaningful Pre-Programme Work (Phase I)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step4" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Pre-work is not optional padding. It is Phase I of the learning process. The goal is not to impose a burden — it is to make the guided learning phase far more valuable by ensuring participants arrive prepared, curious, and primed.</p>
+                                <p class="text-xs">The purposes of Phase I learner preparation go far beyond establishing a common knowledge base:</p>
+                                
+                                <div class="overflow-x-auto border border-amber-900/30 rounded">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2">Purpose</th><th class="p-2">How to Design For It</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 font-medium text-slate-200">Establish common knowledge base</td><td class="p-2 text-slate-400">Assign short readings, e-learning modules, or videos on foundational concepts. This prevents the facilitator from needing to cover basics and frees Phase II for deeper work.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Stimulate interest and create learning intentionality</td><td class="p-2 text-slate-400">Pose challenging questions or case scenarios that participants are asked to think about in advance. Prime the mind with the problems the programme will address.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Set expectations for application</td><td class="p-2 text-slate-400">Include in pre-work an explicit exercise: 'Describe one specific situation in your current work where you will apply what you learn in this programme.'</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Gather data to tailor instruction</td><td class="p-2 text-slate-400">Use a pre-programme survey or assessment to understand participants' current skill levels, biggest challenges, and application contexts.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Move participants through the Stages of Change</td><td class="p-2 text-slate-400">Ensure pre-work moves participants from pre-contemplation (not thinking about changing) to preparation (ready to act). Prochaska & DiClemente's model makes this a design requirement.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="bg-amber-900/20 border-l-2 border-amber-500 p-3 text-xs text-amber-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> A Critical Design Principle</strong>
+                                    Pre-work must be used in the programme itself — so extensively that participants who did not complete it are at a disadvantage, or ideally, not permitted to attend. If pre-work can be skipped without consequence, it will be. Its design must make it indispensable.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step5')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">5</span> Brief Participants' Managers and Facilitate Pre-Training Discussions (Phase I)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step5" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-6">
+                                <p>Manager involvement is the single most powerful environmental lever available to L&D. The research is unambiguous: participants whose managers discuss the training beforehand — expressing expectations, signalling importance, and indicating how the learning will be used — show dramatically higher transfer rates.</p>
+                                
+                                <h4 class="font-bold text-white">What Managers Must Receive</h4>
+                                <div class="overflow-x-auto border border-amber-900/30 rounded mb-4">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2">Manager Communication</th><th class="p-2">What It Must Include</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 font-medium text-slate-200">Programme Overview Brief</td><td class="p-2 text-slate-400">A one-pager covering: the business need being addressed, what participants will be expected to do differently, the four phases of the programme (including the manager's role in Phases I, III, and IV), and the 'conditions of satisfaction.'</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Pre-Training Discussion Guide</td><td class="p-2 text-slate-400">A simple script or set of 3–5 questions managers should ask their direct reports before the programme: 'What do you hope to get out of this? How does this relate to your current priorities? What will you do differently as a result?'</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Post-Training Discussion Guide</td><td class="p-2 text-slate-400">Questions for the manager meeting after the programme: 'What was the most relevant thing you learned? What are you committed to doing differently? What support do you need from me?'</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <h4 class="font-bold text-white">The Stages of Change — A Critical Readiness Framework</h4>
+                                <p class="text-xs">Any learning initiative is, at some level, a behaviour change effort. Prochaska and DiClemente's model of behaviour change describes five stages:</p>
+                                <div class="overflow-x-auto border border-amber-900/30 rounded mb-4">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2">Stage</th><th class="p-2">What It Means for Programme Design</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 font-medium text-slate-200">1. Pre-Contemplation</td><td class="p-2 text-slate-400">Participants are not thinking about changing. Phase I must move them out of this stage with compelling 'why' communications and manager signals.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">2. Contemplation</td><td class="p-2 text-slate-400">Participants are aware of a need to change but have not committed. Pre-work and invitations help move them here.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">3. Preparation</td><td class="p-2 text-slate-400">Participants are ready to act. Arriving at Phase II in this stage is the goal of Phase I.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">4. Action</td><td class="p-2 text-slate-400">Participants are applying new behaviours. This is Phase III — and it requires active support or relapse will occur.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">5. Maintenance</td><td class="p-2 text-slate-400">Behaviours are embedded. Phase IV recognition and performance support (D5) sustain this stage.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="text-xs">Change efforts fail when they try to skip steps — for example, attempting to move people straight to action when they have not yet contemplated the need for change. Phase I is specifically designed to prevent this failure.</p>
+
+                                <h4 class="font-bold text-white">Prepare the Transfer Environment — The Key Environmental Questions</h4>
+                                <p class="text-xs">Before the programme begins, conduct a transfer climate assessment. Ask these questions honestly:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs mb-3">
+                                    <li>Does senior management visibly support this initiative in both word and action?</li>
+                                    <li>Do the immediate supervisors of participants know their role in supporting application?</li>
+                                    <li>Do managers have the skills and tools needed to coach participants effectively on the targeted behaviours?</li>
+                                    <li>Does the performance management system reward the behaviours being taught?</li>
+                                    <li>Are there incentives for performing in the way that will be taught?</li>
+                                    <li>Are there consequences for not adopting the new behaviours?</li>
+                                </ul>
+
+                                <div class="bg-red-900/20 border-l-2 border-red-500 p-3 text-xs text-red-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> Transfer Climate Warning</strong>
+                                    If the answer to any of these questions is 'no,' it will undermine — in some cases completely negate — the programme's effectiveness. Geary Rummler's maxim applies: 'Pit a good performer against a bad system, and the system will win almost every time.' Prepare the environment in Phase I — it is much harder to change it after the programme has launched.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 (MASSIVE STEP) -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step6')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">6</span> Design Phase II — Guided Learning for Application (Not Just Knowledge)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step6" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-6">
+                                <p>Phase II is the most-studied phase of corporate learning, but it is also where the most common mistakes occur: too much content, too little practice, and designs that optimise for knowledge acquisition rather than behaviour change.</p>
+                                
+                                <h4 class="font-bold text-white text-lg border-b border-slate-700 pb-2">The Neuroscience of Learning — Three Critical Bottlenecks</h4>
+                                <p class="text-xs">Understanding the three primary bottlenecks in the human learning process is not optional for L&D designers — it is foundational. Most current corporate training practices are directly contrary to what neuroscience shows about how people actually learn.</p>
+
+                                <!-- Bottleneck 1 -->
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-amber-400 font-bold mb-2">Bottleneck 1: Attention</h5>
+                                    <p class="text-xs mb-2">Attention is the most significant bottleneck in the entire learning process. The brain receives far more input than it can process — most is simply ignored. Instruction must gain and hold attention, or nothing else matters. Key principles:</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs mb-4">
+                                        <li>Multi-tasking is a myth — people switch rapidly between tasks but lose processing capacity at every switch. Smartphones and email during training destroy learning.</li>
+                                        <li>Attention span is strictly limited — most learners' attention begins to wander after approximately 10 minutes. Break content into 10-minute segments, using 'hooks' (relevant stories, surprising facts, questions) to recapture attention.</li>
+                                        <li>Paying attention is hard work — it depletes willpower (Baumeister et al., 1998). Do not expect participants to maintain high-quality attention for multi-hour sessions without adequate breaks.</li>
+                                        <li>Gagné's Nine Steps of Instruction begin with 'Gain Attention' — for good reason. Start every learning segment by grabbing attention, not by reviewing the agenda.</li>
+                                    </ul>
+                                    
+                                    <p class="font-bold text-white text-xs mb-2">Gagné's Nine Steps of Instruction — Annotated for Corporate Learning</p>
+                                    <div class="overflow-x-auto border border-amber-900/30 rounded">
+                                        <table class="w-full text-left text-[11px]">
+                                            <thead class="bg-amber-900/20 text-amber-400">
+                                                <tr><th class="p-2 w-1/3">Step</th><th class="p-2">What It Means in Practice</th></tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-amber-900/20">
+                                                <tr><td class="p-2 font-medium text-slate-200">1. Gain Attention</td><td class="p-2 text-slate-400">Open with a question, surprising statistic, short video, or demonstration. Never start with 'welcome and housekeeping.'</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">2. Explain Objectives (WIIFM)</td><td class="p-2 text-slate-400">Adults want to know why before they engage. State the objective in terms of benefit to the participant ('By the end of this module, you will be able to...'), not just what will be covered.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">3. Stimulate Recall of Prior Knowledge</td><td class="p-2 text-slate-400">Start by activating what participants already know. Use analogies. Connect new material to familiar experience. All learning builds on prior learning.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">4. Present New Content</td><td class="p-2 text-slate-400">Chunk material into manageable segments. Link new terms to familiar ones. Avoid cognitive overload by limiting the speed and density of new information.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">5. Provide Learning Guidance</td><td class="p-2 text-slate-400">Offer examples, mnemonics, analogies, mental models, visual frameworks, and time for questions. Help learners build the scaffold on which to hang new knowledge.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">6. Practice / Elicit Performance</td><td class="p-2 text-slate-400">Provide time to practise the actual skill or thinking required on the job. This is non-negotiable. Role plays, case studies, simulations, problems, games. Start simple, progress to complex.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">7. Provide Feedback</td><td class="p-2 text-slate-400">Feedback is the single most powerful influence on achievement (Hattie, 2008). Build in mechanisms for learners to receive specific, actionable feedback on their practice.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">8. Assess Performance</td><td class="p-2 text-slate-400">Assessment must reflect real-world application needs — not rote recall. Questions should require application and judgment, not just facts.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">9. Enhance Retention and Transfer</td><td class="p-2 text-slate-400">Provide job aids, tools, templates, and manager pull-through plans. Do not end Phase II without a plan for Phase III.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Bottleneck 2 -->
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-amber-400 font-bold mb-2">Bottleneck 2: Working Memory and Cognitive Overload</h5>
+                                    <p class="text-xs mb-2">Working (short-term) memory has severely limited capacity. When too much content is delivered too quickly, it overwhelms the system. Beyond a certain point, adding more content actually decreases the total amount learned.</p>
+                                    <p class="text-xs mb-2">The most common error in corporate training: trying to cover everything, leaving no time to connect the dots. Practical implications:</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                                        <li>Ruthlessly cut content — use business objectives as the filter. If a topic does not have a direct 'line of sight' to the required on-the-job behaviour, cut it.</li>
+                                        <li>Never ask subject-matter experts 'What do you want people to know?' Ask instead: 'What do you want them to DO on the job?' (Joe Harless principle).</li>
+                                        <li>Avoid 'slideuments' — slides full of text that participants try to read while also listening to the presenter. These two processing streams compete for the same language processing capacity, reducing what is learned from both.</li>
+                                        <li>Use relevant images and visuals to complement words (they are processed separately), but eliminate extraneous decoration — it diverts attention.</li>
+                                    </ul>
+                                </div>
+
+                                <!-- Bottleneck 3 -->
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-amber-400 font-bold mb-2">Bottleneck 3: Encoding, Consolidation, and Retrieval</h5>
+                                    <p class="text-xs mb-2">Information must be encoded into long-term memory and later retrieved at the point of need on the job. This is where most training fails to invest effort — and where the largest gains are available.</p>
+                                    <p class="text-xs mb-2">Two questions determine whether information is moved to long-term memory (Sousa, 2011):</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs mb-2 font-medium text-amber-200">
+                                        <li>'Does this make sense to me?' — Is it explained in a way I can understand?</li>
+                                        <li>'Does this have meaning for me?' — Is it personally relevant and useful to my work?</li>
+                                    </ul>
+                                    <p class="text-xs mb-3">Both must be answered affirmatively. Sense and meaning are independent and synergistic — even if content makes sense, if it has no personal relevance, it will not be retained.</p>
+                                    
+                                    <p class="font-bold text-white text-xs mb-2">Design implications for encoding and retrieval:</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs mb-4">
+                                        <li>Use advance organizers — conceptual overviews or visual frameworks presented before specific content. They provide the scaffold on which new information is attached.</li>
+                                        <li>Build in elaborative rehearsal — have participants explain what they just learned to a partner, or describe how they will apply it. Every time information is relayed to another person, the memory trace is strengthened (Medina, 2014).</li>
+                                        <li>Design for self-generation of connections — ask participants to come up with their own examples, analogies, and applications. Connections created by the learner are more meaningful and durable than those supplied by the instructor.</li>
+                                        <li>Embed relevant environmental cues in the learning — situations presented in training should closely resemble the situations participants will encounter on the job. Retrieval occurs more readily when the cues at recall match those during learning (Morris et al., 1977).</li>
+                                        <li>Use spaced learning — revisiting topics at intervals with breaks produces far stronger long-term retention than a single block. Four-fold greater recall has been demonstrated with spaced retrieval practice vs. massed study (Karpicke, 2012).</li>
+                                        <li>Use stories, cases, and role plays from participants' actual organisational context — they are more easily retrieved later because they are embedded in familiar cues.</li>
+                                    </ul>
+
+                                    <h5 class="text-amber-400 font-bold mb-2">The AGES Model (Neuroleadership Institute)</h5>
+                                    <p class="text-xs mb-2">The AGES model is a concise, research-based mnemonic for the four variables that have the strongest impact on learning through their effects on the hippocampus (the brain structure central to memory formation):</p>
+                                    <div class="overflow-x-auto border border-amber-900/30 rounded mb-3">
+                                        <table class="w-full text-left text-[11px]">
+                                            <thead class="bg-amber-900/20 text-amber-400">
+                                                <tr><th class="p-2 w-1/4">Element</th><th class="p-2">What It Means / Design Implications</th></tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-amber-900/20">
+                                                <tr><td class="p-2 font-medium text-slate-200">A — Attention</td><td class="p-2 text-slate-400">People can only learn what they pay attention to. Multi-tasking reduces learning. Attention span is limited — do not expect sustained attention for long periods without a change of pace or hook.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">G — Generation</td><td class="p-2 text-slate-400">Learning is the process of linking new information with existing knowledge. Each learner must generate their own meaning. Elaborative rehearsal aids retention. Connections created by the learner are more meaningful and durable than those provided by the instructor.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">E — Emotions</td><td class="p-2 text-slate-400">Emotions have powerful direct and indirect effects on learning. A mild degree of concern or challenge stimulates optimal learning (Hunter's 'level of concern'). High stress inhibits creative thinking, elaborative processing, and learning. Positive emotions (humour, social connection, curiosity) enhance learning. Negative emotions (fear, perceived threat) narrow attention and suppress reflection.</td></tr>
+                                                <tr><td class="p-2 font-medium text-slate-200">S — Spacing</td><td class="p-2 text-slate-400">Revisiting a topic at intervals generates greater learning than 'one and done.' Repeated retrieval practice — trying to answer questions about the material — is superior to re-reading. Spacing is particularly beneficial when long-term retention is the goal.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p class="font-bold text-white text-[11px] mb-1">Practical design checklist for Phase II using AGES:</p>
+                                    <ul class="list-disc pl-5 space-y-0.5 text-[11px]">
+                                        <li>A: How are you opening each segment to grab attention? What hooks are built in every 10 minutes?</li>
+                                        <li>G: Where do participants generate their own examples, applications, and connections? How is elaborative rehearsal built in?</li>
+                                        <li>E: What is the emotional tone of the programme? Where do participants feel challenged but not threatened? Where does humour or social connection appear?</li>
+                                        <li>S: Is the topic revisited at intervals (spaced)? Is retrieval practice built in — not just re-presentation of the same material?</li>
+                                    </ul>
+                                </div>
+
+                                <!-- Practice and Feedback -->
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-amber-400 font-bold mb-2">Practice and Feedback — The Non-Negotiable</h5>
+                                    <p class="text-xs mb-2">After reviewing over 200 research papers, Salas and colleagues (2012) concluded: 'We know from the body of research that learning occurs through the practice and feedback components.' Hattie (2008) found that 'the single most powerful influence enhancing achievement is feedback.'</p>
+                                    <p class="text-xs mb-2">Despite this, practice and feedback are typically the first things cut when time pressure builds. This is false economy:</p>
+                                    <blockquote class="border-l-2 border-amber-500 pl-4 py-1 italic text-amber-100 bg-amber-900/10 rounded-r text-xs mb-3">
+                                        "You can eliminate anything you want from the agenda except the time for practice and role play. If you remove that, we might as well cancel the programme." — Marc Lalande, President of Learning Andrago
+                                    </blockquote>
+                                    <p class="font-bold text-white text-xs mb-1">Design requirements for practice and feedback:</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                                        <li>Every skill objective must have a corresponding practice activity — talking about a skill is not the same as practising it.</li>
+                                        <li>Practice must include feedback — either from the facilitator, from peers (with rubrics or observation guides), or from a simulation/system.</li>
+                                        <li>Start with simple scenarios and progressively increase complexity. Include discrimination practice: as important as knowing when to use a technique is knowing when not to use it.</li>
+                                        <li>Build in 'desirable difficulties' — situations where participants are likely to make errors. Error training produces superior learning outcomes vs. near-perfect practice (Keith & Frese, 2008).</li>
+                                        <li>Consider the 'flipped classroom' model: deliver content outside the classroom via pre-work (e-learning, readings), and use classroom time entirely for practice and feedback.</li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step7')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">7</span> Design Phase III — Transfer and Application (The Most Neglected Phase)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step7" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Phase III — where participants apply what they learned back on the job — is simultaneously the weakest link in most corporate learning programmes and the greatest single opportunity for improvement. What happens in this phase is the main determinant of whether learning creates value or scrap.</p>
+                                <p class="text-xs">Three reasons transfer has been neglected:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs mb-2">
+                                    <li>The event paradigm treats training as complete when the class ends, leaving no mandate for Phase III management.</li>
+                                    <li>The post-event period is a 'no-man's land' between L&D and day-to-day management — neither group accepts ownership.</li>
+                                    <li>Historical lack of systems and processes for managing the transfer phase.</li>
+                                </ul>
+                                <p class="font-bold text-white text-xs mb-2">D2 requires that transfer be designed, not hoped for. The following must be planned before the programme launches:</p>
+                                
+                                <div class="overflow-x-auto border border-amber-900/30 rounded mb-3">
+                                    <table class="w-full text-left text-[11px]">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2 w-1/4">Transfer Design Element</th><th class="p-2">What to Plan</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 font-medium text-slate-200">Performance support (job aids)</td><td class="p-2 text-slate-400">What tools, job aids, reference cards, or apps will participants have access to when they need to perform the new behaviour? Design these as part of the programme, not as an afterthought. (Covered further in D5.)</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Manager accountability structure</td><td class="p-2 text-slate-400">How will managers be engaged post-programme? What follow-up meetings are expected? Are guidelines, discussion scripts, and timelines provided to managers? What are managers responsible for observing and supporting?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Accountability and reminders</td><td class="p-2 text-slate-400">What system will periodically remind participants of their commitments and hold them accountable for progress? This can range from a formal LMS-driven process to manager check-ins to cohort accountability partners.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Peer learning and support</td><td class="p-2 text-slate-400">Can participants support each other during the transfer period? Alumni networks, cohort SharePoint communities, peer coaching pairs, or group check-in calls all reduce isolation in Phase III.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Process management</td><td class="p-2 text-slate-400">What system allows L&D to monitor transfer progress, identify participants who are struggling, and intervene before transfer fails?</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="bg-amber-900/20 border-l-2 border-amber-500 p-3 text-xs text-amber-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> Design Principle</strong>
+                                    Smart learning organisations dedicate specific resources — time, budget, and people — to managing Phase III. It is not a 'nice-to-have' added after the main design is complete. It is a non-negotiable phase of the complete experience.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 8 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step8')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">8</span> Design Phase IV — Acknowledge Progress and Redefine the Finish Line</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step8" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Phase IV completes the learning cycle by acknowledging the progress that participants have made. It is not ceremonial — it is psychologically essential. Amabile and Kramer's (2011) analysis of thousands of daily work logs found that a sense of making progress in meaningful work was the single most powerful predictor of productivity, creativity, and commitment.</p>
+                                
+                                <p class="font-bold text-white text-xs mb-1">Three Reasons Phase IV Is Non-Negotiable</p>
+                                <div class="overflow-x-auto border border-amber-900/30 rounded mb-3">
+                                    <table class="w-full text-left text-[11px]">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2 w-1/3">Reason</th><th class="p-2">Evidence and Implication</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 font-medium text-slate-200">1. It is powerfully motivating.</td><td class="p-2 text-slate-400">Ariely (2011) showed that having efforts ignored is nearly as de-motivating as having work destroyed. If participants make the effort to apply learning and receive no acknowledgment, they will stop making the effort.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">2. It establishes a clear finish line.</td><td class="p-2 text-slate-400">Home Depot Canada stopped awarding trophies for attending their Store Managers Forum — instead, trophies were awarded only when managers could document at least one store improvement. This simple change redefined what 'completion' meant.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">3. Assessment is itself a learning experience.</td><td class="p-2 text-slate-400">The act of being assessed — having to demonstrate and articulate what one has achieved — deepens encoding and strengthens the behaviour. It is not just measurement; it is learning.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <p class="font-bold text-white text-xs mb-1">Table D2.1 — Redefining the Finish Line: Real Examples</p>
+                                <div class="overflow-x-auto border border-amber-900/30 rounded mb-3">
+                                    <table class="w-full text-left text-[11px]">
+                                        <thead class="bg-slate-800/50 text-amber-400">
+                                            <tr><th class="p-2 w-1/3">Organisation & Goal</th><th class="p-2">New Finish Line Definition</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-700/50">
+                                            <tr><td class="p-2 font-medium text-slate-200">Large corporate / Improve PowerPoint communication</td><td class="p-2 text-slate-400">Submit three redesigned slides 90 days post-training. Only if slides pass the standardised 'glance test' scoring scheme do participants receive their certificates.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">KLA-Tencor / Enhance coaching skills</td><td class="p-2 text-slate-400">Complete a computer-based reinforcement module AND engage in a SharePoint discussion about application goals and progress with class cohorts.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Methodist-Bonheur Healthcare / Apply lean manufacturing</td><td class="p-2 text-slate-400">Complete, evaluate, and report on a real improvement project requiring application of lean principles.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Hypertherm, Inc. / More effective leadership</td><td class="p-2 text-slate-400">Tell an achievement story about your leadership development, including specific application actions and improvements you are most proud of.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">U.S. Military Academy at West Point / Leadership behaviours</td><td class="p-2 text-slate-400">Demonstrate changed language from 'can apply' to 'will apply' — assessed through real-world leadership situations during the semester.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Home Depot Canada / Operational excellence</td><td class="p-2 text-slate-400">Receive your award only when you can document at least one operational improvement resulting from the learning forum.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <p class="font-bold text-white text-xs mb-1">How to design Phase IV:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Define what 'completion' means in terms of on-the-job behaviour — not attendance or end-of-course test score.</li>
+                                    <li>Build in a progress-tracking mechanism that gives participants a sense of momentum during the application period (not just a pass/fail at the end).</li>
+                                    <li>Design a recognition process — even simple acknowledgment from a manager or senior leader is far more motivating than a certificate that arrived automatically.</li>
+                                    <li>Consider having participants present their achievements to senior management — potent accountability and recognition at the same time.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 9 -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d2-step9')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-600/30 flex items-center justify-center text-amber-400 text-sm">9</span> Run the 'Staple Yourself to the Learner' Review</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d2-step9" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Before finalising any design, conduct this audit by imagining yourself attached to a participant throughout all four phases. At each stage, ask yourself honestly:</p>
+                                
+                                <div class="overflow-x-auto border border-amber-900/30 rounded mb-3">
+                                    <table class="w-full text-left text-[11px]">
+                                        <thead class="bg-amber-900/20 text-amber-400">
+                                            <tr><th class="p-2 w-1/4">Phase</th><th class="p-2">Questions to Ask as the Learner</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-amber-900/20">
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase I — Pre-Programme</td><td class="p-2 text-slate-400">Would I understand what is expected of me?<br>Is the expected business outcome clear and compelling?<br>Does this feel like an opportunity or an obligation?<br>What does my manager think? Did they signal this matters?<br>Do I understand what I am expected to do after the programme — not just during it?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase II — During Learning</td><td class="p-2 text-slate-400">Would the instruction allow me to say, 'Yes, I can perform in the new way?'<br>Is the relevance to my actual work clear throughout?<br>Is there enough practice — and real feedback — not just information delivery?<br>Is the cognitive load manageable, or am I overwhelmed?<br>Am I being asked to think, or just to sit and receive?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase III — Back on the Job</td><td class="p-2 text-slate-400">Where would I turn for help if I needed it?<br>Can I see the benefit for me personally of making the effort to change?<br>Will anyone know or care whether I use what I learned?<br>Does my manager support this? How do I know?<br>Are the incentive structures aligned with the new behaviours — or working against them?</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">Phase IV — Achievement</td><td class="p-2 text-slate-400">Will I know when I have 'completed' this in a meaningful way?<br>Is there any recognition for my effort beyond a certificate for showing up?<br>Do I feel a sense of progress, or am I in the dark about how I'm doing?</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="bg-amber-900/20 border-l-2 border-amber-500 p-3 text-xs text-amber-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> When This Exercise Works Best</strong>
+                                    Whenever the D2 review has been done with clients, they have discovered opportunities for improvement that would otherwise have been missed. The exercise is most powerful when done in a cross-functional group that includes the business sponsor, a manager of participants, an L&D designer, and — ideally — a recent graduate of the programme.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 4 -->
+            <div id="tab-sec4" class="nav-content fade-in space-y-6">
+                <header class="border-b border-amber-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="layers" class="w-8 h-8 text-amber-400"></i> 4. Key Frameworks, Models, and Research
+                    </h2>
+                    <p class="text-amber-300/70 mt-2 text-sm">Click any card to flip and explore the 10 framework details without the clutter.</p>
+                </header>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 4.1 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="git-merge" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.1 Four-Phase Process</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Central Framework of D2</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(245,158,11,0.15)] hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.1 The Four-Phase Learning-to-Performance Process</h3>
+                                <p class="text-[11px] text-slate-300 mb-3 leading-relaxed">The central framework of D2. Every learning initiative must be conceptualised and designed across all four phases: Preparation (I), Guided Learning (II), Transfer and Application (III), and Achievement (IV). The framework makes explicit what is required before and after instruction — not just during it.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.2 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="bar-chart" class="w-12 h-12 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.2 Stages of Change Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Prochaska & DiClemente (1983)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(59,130,246,0.15)] hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.2 The Stages of Change Model</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">One of the most influential models in behaviour change. Five stages: pre-contemplation, contemplation, preparation, action, and maintenance. Relapse can occur at any stage.</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed bg-black/30 p-2 rounded-lg border border-white/5">Its relevance to L&D: learning initiatives are behaviour change efforts. Phase I must move participants from pre-contemplation to preparation before guided learning begins. Phase III and Phase IV must prevent relapse. Skipping stages causes change efforts to fail.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.3 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="brain-circuit" class="w-12 h-12 text-purple-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.3 The Priming Effect</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Kahneman, 2013; Kelley, 1950</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-purple-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(168,85,247,0.15)] hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-3 border-b border-purple-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.3 The Priming Effect</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">The priming effect demonstrates that prior expectations powerfully shape subsequent experience. Changing just two words in a course description ('will apply' vs. 'can apply') significantly changed how students engaged with a leadership course. Tversky and Kahneman's work showed that seemingly irrelevant prior stimuli influence subsequent judgments.</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed bg-black/30 p-2 rounded-lg border border-white/5">For L&D, this means the invitation, the manager's pre-training conversation, and the framing of the programme's purpose are not peripheral details — they directly determine participant engagement and transfer.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.4 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="list-checks" class="w-12 h-12 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.4 Gagné's Nine Steps</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Conditions for Learning</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(16,185,129,0.15)] hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.4 Gagné's Nine Steps of Instruction</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">A foundational instructional design framework describing the nine conditions required for effective learning: gain attention, explain objectives, stimulate prior knowledge, present content, provide guidance, practice, provide feedback, assess, and enhance retention and transfer.</p>
+                                <p class="text-[11px] text-slate-400">Detailed in full in Section 3, Step 6 above. Every Phase II design should be reviewed against these nine steps.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.5 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="cpu" class="w-12 h-12 text-cyan-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.5 The AGES Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Neuroleadership Institute, 2010</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-cyan-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(34,211,238,0.15)] hide-scrollbar">
+                                <h3 class="text-cyan-300 font-bold mb-3 border-b border-cyan-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.5 The AGES Model</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">A neuroscience-based mnemonic for the four variables with the strongest impact on learning through the hippocampus: Attention, Generation, Emotions, and Spacing. Described in detail in Section 3, Step 6 above. Particularly useful as a Phase II design review checklist.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.6 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="hourglass" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.6 Cognitive Bottlenecks Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Memory Constraints</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(244,63,94,0.15)] hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-3 border-b border-rose-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.6 The Cognitive Bottlenecks Model</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">Based on cognitive psychology research (Sousa, 2011; Brown, Roediger & McDaniel, 2014; Medina, 2014), this model identifies the three primary bottlenecks in the human learning process:</p>
+                                <ul class="text-[11px] text-slate-300 list-disc pl-4 space-y-1 mb-2">
+                                    <li>Attention (the most significant bottleneck — you cannot learn what you do not attend to).</li>
+                                    <li>Working Memory (limited capacity — cognitive overload reduces total learning).</li>
+                                    <li>Encoding/Consolidation/Retrieval (information must be meaningfully encoded and later retrievable at the point of need on the job).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.7 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="trending-up" class="w-12 h-12 text-lime-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.7 Progress Principle</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Amabile and Kramer (2011)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-lime-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(132,204,22,0.15)] hide-scrollbar">
+                                <h3 class="text-lime-300 font-bold mb-3 border-b border-lime-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.7 Amabile and Kramer's Progress Principle</h3>
+                                <p class="text-[11px] text-slate-300 mb-3">Based on analysis of thousands of daily work logs across organisations, Amabile and Kramer found that a sense of making progress in meaningful work was the single most powerful predictor of employee motivation, creativity, and commitment — day by day.</p>
+                                <p class="text-[11px] text-slate-300 mb-2">The inverse is equally true: having efforts ignored is nearly as de-motivating as having work destroyed.</p>
+                                <p class="text-[11px] text-lime-200/80 bg-black/30 p-2 rounded">This is the primary evidence base for Phase IV's requirement that achievement be acknowledged and that participants be given ongoing signals of progress during the application period.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.8 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="message-square" class="w-12 h-12 text-orange-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.8 Hattie's Synthesis</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Feedback = Influence</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(249,115,22,0.15)] hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-3 border-b border-orange-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.8 Hattie's Synthesis — Feedback</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">John Hattie's synthesis of 800+ meta-analyses on educational achievement found that feedback was the single most powerful influence on achievement.</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed bg-black/30 p-2 rounded-lg border border-white/5">This is the evidence basis for the requirement that practice in Phase II must always include feedback, and that feedback systems must be designed into Phase III as well.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.9 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="settings" class="w-12 h-12 text-teal-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.9 Rummler's System Rule</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">System > Individual</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-teal-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(20,184,166,0.15)] hide-scrollbar">
+                                <h3 class="text-teal-300 font-bold mb-3 border-b border-teal-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.9 Rummler's System Rule</h3>
+                                <p class="text-[11px] italic text-teal-200/80 border-l-2 border-teal-500/50 pl-3 mb-3">"Pit a good performer against a bad system, and the system will win almost every time." — Geary Rummler</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">This maxim underpins the D2 requirement to assess and prepare the transfer environment (the 'system') as part of Phase I design. If the incentive structures, manager behaviour, and performance management system do not support the new behaviours, the most brilliant training will produce scrap. The environment must be assessed and — where necessary — addressed before the programme launches.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.10 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-amber-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-amber-900/20 transition-colors shadow-lg">
+                                <i data-lucide="paperclip" class="w-12 h-12 text-pink-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.10 Staple Yourself</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Design Audit Tool</p>
+                                <div class="mt-auto pt-4 text-[11px] text-amber-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-pink-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-[0_0_25px_rgba(244,114,182,0.15)] hide-scrollbar">
+                                <h3 class="text-pink-300 font-bold mb-3 border-b border-pink-900/50 pb-2 text-sm sticky top-0 bg-[#0f172a] z-10">4.10 Staple Yourself to the Learner</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">Adapted from Shapiro, Rangan & Sviokla's 1992 Harvard Business Review article on customer experience, this is a design audit tool. By imagining yourself stapled to a participant through all four phases, designers discover gaps and inconsistencies that are invisible from the designer's seat.</p>
+                                <p class="text-[11px] text-slate-300 bg-black/30 p-2 rounded-lg border border-white/5">It is the most reliable quality check for whether the complete experience has genuinely been designed.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 5 -->
+            <div id="tab-sec5" class="nav-content fade-in space-y-6">
+                <header class="border-b border-amber-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-8 h-8 text-amber-400"></i> 5. D2 Checklist (Exhibit D2.1)
+                    </h2>
+                    <p class="text-slate-400 mt-2">For Every Learning Initiative. Use this checklist to confirm that the complete experience has been designed across all four phases. Every item should be addressed before any programme is approved for delivery.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- Phase I -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <div class="bg-blue-900/20 px-5 py-3 border-b border-blue-900/40 font-bold text-white flex items-center gap-2">
+                            <i data-lucide="compass" class="w-4 h-4 text-blue-400"></i> Phase I — Preparation
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Selection: The enrolment/selection process ensures the right participants — those with the experience, responsibilities, and readiness to benefit.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_1" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_1" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_1" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Invitation: The invitation is clear, compelling, and leads with benefits (WIIFM). It sets explicit expectations for on-the-job application after the programme.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_2" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_2" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_2" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Learner Preparation: There is meaningful preparatory work (reading, e-learning, assessments, reflections) that maximises the value of Phase II.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_3" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_3" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_3" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Manager Preparation (Participants): A pre-programme discussion between participant and manager is strongly encouraged (ideally required). Guidelines and worksheets are provided.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_4" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_4" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_4" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Manager Preparation (Managers): Managers have received an overview of the programme, its business objectives, the expected behaviours, and guidelines for supporting transfer.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_5" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_5" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_5" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Environment Assessment: The transfer climate has been assessed. Actions to address any misalignments (incentives, manager behaviours, performance system) have been initiated.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_6" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_6" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p1_6" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase II -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <div class="bg-yellow-900/20 px-5 py-3 border-b border-yellow-900/40 font-bold text-white flex items-center gap-2">
+                            <i data-lucide="book-open" class="w-4 h-4 text-yellow-400"></i> Phase II — Guided Learning
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Use of Pre-Work: The preparatory work is utilised extensively in the programme — participants who did not complete it are at a disadvantage or not permitted to attend.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_1" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_1" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_1" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Logic Model: Designers and facilitators have a clear understanding of how each activity relates to the required on-the-job behaviours and business outcomes. These links are communicated to learners.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_2" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_2" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_2" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Relevance: Relevant examples, stories, simulations, and discussions are included to demonstrate how the material applies to participants' actual work.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_3" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_3" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_3" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Practice: The agenda provides adequate time for participants to practise the desired skills and behaviours with supervision and feedback.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_4" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_4" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_4" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Feedback: A mechanism is in place for learners to receive specific, actionable feedback on their practice performance.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_5" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_5" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_5" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Process Check: End-of-programme evaluations assess whether learners perceived the utility and relevance of the programme and feel prepared to apply it.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_6" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_6" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p2_6" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase III -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <div class="bg-orange-900/20 px-5 py-3 border-b border-orange-900/40 font-bold text-white flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 text-orange-400"></i> Phase III — Transfer and Application
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Performance Support: Job aids, tools, or other materials are included as part of the learning plan to support participants at the moment of need on the job.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_1" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_1" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_1" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Manager Involvement: Participants and managers are strongly encouraged to meet following the programme. Guidelines for that meeting are provided. Ongoing manager involvement is facilitated.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_2" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_2" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_2" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Accountability: Processes are in place to periodically remind participants of their commitments, hold them accountable for progress, and recognise superior effort and accomplishment.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_3" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_3" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_3" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Process Management: A process and systems are in place to allow L&D professionals to monitor, support, and manage the learning transfer process.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_4" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_4" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p3_4" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase IV -->
+                    <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden">
+                        <div class="bg-lime-900/20 px-5 py-3 border-b border-lime-900/40 font-bold text-white flex items-center gap-2">
+                            <i data-lucide="award" class="w-4 h-4 text-lime-400"></i> Phase IV — Acknowledge Progress
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Completion: The 'finish line' for the initiative is defined as on-the-job application (not attendance or end-of-course test). An assessment plan is in place and participants know what it is.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_1" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_1" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_1" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Progress: The plan includes a process to help participants get a sense of making progress during the application phase.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_2" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_2" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_2" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Recognition: A process exists to recognise superior effort and accomplishments — not just completion.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_3" class="accent-amber-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_3" class="accent-amber-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="p4_3" class="accent-amber-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6 -->
+            <div id="tab-sec6" class="nav-content fade-in space-y-8">
+                <header class="border-b border-amber-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-amber-400"></i> 6. Recommendations for Implementation
+                    </h2>
+                    <p class="text-amber-300/70 mt-2 text-sm">Scroll horizontally and click to flip the flashcards for detailed, actionable steps.</p>
+                </header>
+
+                <!-- Track 1: L&D Leaders -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                            <i data-lucide="user-check" class="w-5 h-5 text-blue-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">For L&D Leaders</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="flex overflow-x-auto snap-x hide-scrollbar gap-4 pb-6 px-2 -mx-2">
+                        
+                        <!-- L&D 1 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <!-- Front -->
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">1</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Review All Programmes</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Encompass complete experience</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <!-- Back -->
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="search" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Review all programmes for which your team is responsible. Ensure designs genuinely encompass the complete experience from the learner's perspective — not just the instructional event.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 2 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">2</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Four-Phase Logic Map</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">For strategic programmes</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="map" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Draw a four-phase logic map for every strategically important programme. If any phase is blank, the programme is not ready.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 3 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">3</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Vigilant for Mixed Messages</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Alignment matters</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="alert-circle" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Be vigilant for mixed messages: where what is taught in the programme and what is practised in the business conflict. Such inconsistencies are more damaging than no training at all — they breed cynicism.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 4 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">4</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Rewrite Descriptions</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Lead with benefits</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="edit-3" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Review every course description and invitation. Rewrite any that lead with features rather than benefits. Ensure the invitation signals that participants are expected to apply their learning — not just attend.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 5 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">5</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Educate Managers</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Active involvement</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="users" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Educate business managers on the importance of their active involvement in all four phases. Without them, Phases I, III, and IV cannot function.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 6 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">6</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Redefine Finish Line</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Stop attendance credit</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="flag" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Redefine the finish line. Stop awarding certificates and credit for attendance alone. Tie completion to evidence of on-the-job application.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 7 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">7</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Avoid 'Event' Language</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Change the vocabulary</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="message-circle" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Ensure all communications and agendas avoid language that implies 'event' — phrases like 'the class,' 'attending the training,' 'once you've done this course.'</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 8 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">8</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Sense of Progress</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Ignored effort is destroyed motivation</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="trending-up" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Build in a mechanism for participants to get a sense of progress during the application phase. Ignored effort is destroyed motivation.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 9 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">9</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Check Back</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Can I? Will I?</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="refresh-ccw" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Check back with participants: How did they answer 'Can I?' and 'Will I?' back at work, and why? Use this data to improve future designs.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Track 2: Line Leaders -->
+                <div class="mt-4">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                            <i data-lucide="building" class="w-5 h-5 text-emerald-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">For Line Leaders / Sponsors</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="flex overflow-x-auto snap-x hide-scrollbar gap-4 pb-6 px-2 -mx-2">
+                        
+                        <!-- Line Leader 1 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">1</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Review Logic Map</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Ask for a four-phase plan</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="map" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Ask the L&D team to draw a four-phase logic map for any strategically important programme. Review it: Are the business goals clear? Is there a plan for all four phases? Does the post-training period have as much design attention as the training event?</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 2 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">2</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Monitor Messaging</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">What are you signalling?</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="mic" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Listen to how you and other managers talk about learning. What messages are you sending? Managers who say 'you need to be away again' or say nothing at all are signalling that the training does not matter — and they will get what they signal.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 3 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">3</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Hold Managers Accountable</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Roles in Phase III</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="users" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Ask your line managers what they are doing to ensure development programmes stick. Hold them accountable for their roles in Phase III.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 4 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">4</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Align the System</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Video matches audio</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="sliders" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Ensure that 'the video matches the audio' — what management says, what managers do, and what the performance system rewards must all be in alignment. If they are not, training investment is wasted.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 5 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">5</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Recognise Accomplishment</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Not just attendance</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="award" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Make sure there is a process to assess, recognise, and reward accomplishment — not just attendance.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 6 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">6</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Accept Responsibility</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">It's not L&D's job alone</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Remember that sustained behavioural change requires support from the entire system: the manager, the incentive structure, the performance management process, and the culture. These are your responsibilities, not L&D's.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 7 -->
+            <div id="tab-sec7" class="nav-content fade-in space-y-6">
+                <header class="border-b border-amber-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="zap" class="w-8 h-8 text-amber-400"></i> 7. Quick Reference
+                    </h2>
+                </header>
+
+                <div class="glass-card rounded-xl border border-amber-900/40 overflow-hidden mb-8">
+                    <div class="bg-amber-900/20 px-5 py-3 border-b border-amber-900/40 font-bold text-white">
+                        Common Mistakes and How to Avoid Them
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs md:text-sm">
+                            <thead class="bg-black/20 text-amber-300 border-b border-amber-900/30">
+                                <tr><th class="p-4 w-1/2">Common Mistake</th><th class="p-4 w-1/2">The Right Approach</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-amber-900/20 text-slate-300">
+                                <tr><td class="p-4">Designing only Phase II (the training event) and calling it a 'complete programme.'</td><td class="p-4 text-emerald-400">Build explicit plans, activities, and responsible parties for all four phases before design begins.</td></tr>
+                                <tr><td class="p-4">Treating pre-work as optional reading that can be skipped.</td><td class="p-4 text-emerald-400">Integrate pre-work so deeply into Phase II that not having done it is a real disadvantage. Make it indispensable.</td></tr>
+                                <tr><td class="p-4">Writing course descriptions that describe features rather than benefits.</td><td class="p-4 text-emerald-400">Lead every description with WIIFM: what the participant will be able to do and why that matters to them personally and professionally.</td></tr>
+                                <tr><td class="p-4">Awarding completion credit for attendance.</td><td class="p-4 text-emerald-400">Redefine the finish line: completion means demonstrated application on the job. Delay certificates and awards until evidence of performance change exists.</td></tr>
+                                <tr><td class="p-4">Sending generic LMS-generated invitations that read like subpoenas.</td><td class="p-4 text-emerald-400">Design the invitation as a marketing piece. Lead with value, excitement, and relevance. For strategic programmes, consider personal video invitations or executive endorsements.</td></tr>
+                                <tr><td class="p-4">Neglecting the transfer climate assessment before launch.</td><td class="p-4 text-emerald-400">Before any programme launches, answer Rummler's challenge: is the environment the learner is returning to designed to support or undermine the new behaviours?</td></tr>
+                                <tr><td class="p-4">No plan for Phase III — leaving transfer to chance.</td><td class="p-4 text-emerald-400">Transfer must be designed, resourced, and managed. Who is responsible? What tools exist? What accountability processes? What monitoring systems?</td></tr>
+                                <tr><td class="p-4">Not briefing managers on their role in all four phases.</td><td class="p-4 text-emerald-400">Managers are not bystanders — they are active participants in Phases I, III, and IV. They need briefing materials, discussion guides, and expectations before the programme begins.</td></tr>
+                                <tr><td class="p-4">Cognitive overload — too much content, too little time to process.</td><td class="p-4 text-emerald-400">Ask: what is the minimum content required to achieve the business objective? Cut everything else. Then allocate the freed time to practice, discussion, and application.</td></tr>
+                                <tr><td class="p-4">Forgetting Phase IV — assuming the programme ends with Phase III.</td><td class="p-4 text-emerald-400">Design Phase IV explicitly: what is the finish line, how will progress be tracked, and how will achievement be recognised?</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center p-8 md:p-12 border border-amber-500/30 rounded-[2rem] bg-gradient-to-b from-amber-900/20 to-black/40 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50"></div>
+                    <h3 class="text-amber-400 uppercase tracking-widest font-black text-xs md:text-sm mb-6 yellow-glow">D2 in One Paragraph</h3>
+                    <p class="text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl mx-auto font-medium">
+                        "The Second Discipline practised by the most effective learning providers is that they design and manage the learner's complete experience — from how the programme is positioned in the invitation, to the preparation expected in Phase I, to the instructional design of Phase II, to the accountability and support of Phase III, to how progress is assessed and recognised in Phase IV. Their plans also include how elements of the transfer climate will be enhanced and coordinated. Designing the complete experience goes well beyond the traditional scope of corporate learning professionals. It requires abandoning the event paradigm, embracing the responsibility for all four phases, and redefining the finish line as demonstrated improvement in on-the-job performance — not the last day of class."
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Tab switching logic
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.nav-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            if(target) {
+                // Force reflow for animation
+                void target.offsetWidth; 
+                target.classList.add('active');
+            }
+            
+            const btn = document.getElementById(`btn-${tabId}`);
+            if(btn) btn.classList.add('active');
+
+            // Scroll to top of main on mobile/smaller screens when switching
+            if (window.innerWidth < 768) {
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Accordion logic
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                content.style.maxHeight = null;
+            } else {
+                content.classList.add('expanded');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

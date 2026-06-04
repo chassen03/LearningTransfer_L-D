@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D3: Deliver for Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Premium Purple Dark Theme */
+        body {
+            background-color: #020617; /* slate-950 */
+            color: #cbd5e1; /* slate-300 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #7e22ce; border-radius: 10px; } /* purple-700 */
+        ::-webkit-scrollbar-thumb:hover { background: #9333ea; } /* purple-600 */
+
+        /* Animations & Glows */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .purple-glow { text-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+        .box-glow { box-shadow: 0 0 30px rgba(168, 85, 247, 0.15), inset 0 0 20px rgba(168, 85, 247, 0.05); }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7); /* slate-900 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.2); /* purple-500 */
+        }
+
+        /* Navigation */
+        .nav-content { display: none; }
+        .nav-content.active { display: block; }
+        
+        .nav-btn.active {
+            background: rgba(168, 85, 247, 0.15); /* purple-500 */
+            color: #c084fc; /* purple-400 */
+            border-left-color: #a855f7; /* purple-500 */
+        }
+
+        /* Accordions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+            opacity: 0;
+        }
+        .accordion-content.expanded {
+            opacity: 1;
+        }
+        .accordion-icon { transition: transform 0.3s ease; }
+        .expanded .accordion-icon { transform: rotate(180deg); }
+
+        /* Background Pattern */
+        .bg-mesh {
+            background-image: radial-gradient(at 0% 0%, rgba(126, 34, 206, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(192, 38, 211, 0.1) 0px, transparent 50%);
+        }
+
+        /* Flashcard 3D Effects */
+        .perspective { perspective: 1000px; }
+        .transform-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card.flipped .transform-3d { transform: rotateY(180deg); }
+        
+        /* Hide scrollbar for horizontal scrolling containers but keep functionality */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-mesh relative overflow-hidden">
+
+    <!-- Background Accents -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-purple-900/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-fuchsia-900/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-80 bg-[#020617]/80 backdrop-blur-xl border-r border-purple-900/30 flex flex-col sticky top-0 md:h-screen shrink-0 z-20 shadow-2xl">
+        <div class="p-6 border-b border-purple-900/30">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-purple-900/30 border border-purple-500/30 text-purple-400 text-[10px] font-bold uppercase tracking-widest mb-4">
+                <i data-lucide="book-open" class="w-3 h-3"></i> L&D STANDARDIZATION GUIDE
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight mb-2 purple-glow">
+                D3: Deliver for Application
+            </h1>
+            <p class="text-xs text-purple-200/60 font-medium">A Complete Step-by-Step Implementation Guide</p>
+            <p class="text-[10px] text-slate-500 mt-1">Based on The Six Disciplines of Breakthrough Learning</p>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto flex flex-col gap-1" id="nav-container">
+            <button onclick="switchMainTab('intro')" id="btn-intro" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="home" class="w-4 h-4"></i> Overview & Summary
+            </button>
+            <button onclick="switchMainTab('sec1')" id="btn-sec1" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i> 1. The Philosophy of D3
+            </button>
+            <button onclick="switchMainTab('sec2')" id="btn-sec2" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="list-ordered" class="w-4 h-4"></i> 2. The D3 Process (9 Steps)
+            </button>
+            <button onclick="switchMainTab('sec3')" id="btn-sec3" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> 3. Driving Learning Transfer
+            </button>
+            <button onclick="switchMainTab('sec4')" id="btn-sec4" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="layers" class="w-4 h-4"></i> 4. Key Frameworks
+            </button>
+            <button onclick="switchMainTab('sec5')" id="btn-sec5" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i> 5. D3 Checklist
+            </button>
+            <button onclick="switchMainTab('sec6')" id="btn-sec6" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="users" class="w-4 h-4"></i> 6. Recommendations
+            </button>
+            <button onclick="switchMainTab('sec7')" id="btn-sec7" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="zap" class="w-4 h-4"></i> 7. Quick Reference
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 lg:p-12 h-full md:h-screen overflow-y-auto relative z-10 scroll-smooth">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- INTRO TAB -->
+            <div id="tab-intro" class="nav-content active fade-in space-y-8">
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden box-glow border-t-2 border-t-purple-500">
+                    <i data-lucide="quote" class="absolute top-6 right-6 w-16 h-16 text-purple-500/10"></i>
+                    <p class="text-xl md:text-2xl font-bold text-white leading-relaxed italic relative z-10">
+                        "If the trainees do not apply what they learned, the program has been a failure even if learning has taken place."
+                    </p>
+                    <p class="mt-4 text-purple-400 font-medium">— Don and Jim Kirkpatrick</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-purple-500">
+                        <h3 class="text-purple-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4"></i> Core Mission</h3>
+                        <p class="text-white font-medium text-sm leading-relaxed">Deliver learning in ways that maximise application — not just knowledge acquisition.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-fuchsia-500">
+                        <h3 class="text-fuchsia-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4"></i> The Equation</h3>
+                        <p class="text-white font-medium text-sm leading-relaxed">Learning × Transfer = Results. Great learning is necessary but not sufficient.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-rose-500">
+                        <h3 class="text-rose-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="triangle-alert" class="w-4 h-4"></i> The Problem</h3>
+                        <p class="text-white font-medium text-sm leading-relaxed">Most training is long on content, short on practice. Adults learn by doing, not listening.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-indigo-500">
+                        <h3 class="text-indigo-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="wrench" class="w-4 h-4"></i> The Fix</h3>
+                        <p class="text-white font-medium text-sm leading-relaxed">Ruthlessly cut content. Massively increase practice. Always start with WHY.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <div id="tab-sec1" class="nav-content fade-in space-y-8">
+                <header class="border-b border-purple-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="lightbulb" class="w-8 h-8 text-purple-400"></i> 1. The Philosophy of D3: Deliver for Application
+                    </h2>
+                </header>
+                
+                <p class="text-slate-300 leading-relaxed text-lg">
+                    The Third Discipline begins with an uncompromising premise: learning is a means to an end, not an end in itself. Corporate-sponsored learning exists to improve performance. It creates value only when it is applied. Every design decision — content selection, instructional method, time allocation, assessment approach — must be judged by a single criterion: does this help employees actually do their jobs better?
+                </p>
+
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold text-white">The Core Argument</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        In a corporate setting, the effectiveness of learning equates to its applicability. D3 requires a fundamental shift in how L&D professionals think about instruction — away from content delivery and toward performance enablement.
+                    </p>
+
+                    <div class="overflow-x-auto mt-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-purple-900/50 bg-purple-900/10">
+                                    <th class="p-3 text-sm font-bold text-white">The Content-Delivery Mindset (Wrong)</th>
+                                    <th class="p-3 text-sm font-bold text-purple-400">The Application-First Mindset (Right)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-slate-300 divide-y divide-purple-900/20">
+                                <tr><td class="p-3">Success = covering all the topics in the agenda.</td><td class="p-3">Success = participants can perform better on the job.</td></tr>
+                                <tr><td class="p-3">Ask SMEs: 'What do you want people to know?'</td><td class="p-3">Ask SMEs: 'What do you want people to DO on the job?'</td></tr>
+                                <tr><td class="p-3">More content = more value.</td><td class="p-3">More practice = more value. Beyond a point, more content reduces learning.</td></tr>
+                                <tr><td class="p-3">Instructional method chosen by tradition or convenience.</td><td class="p-3">Instructional method chosen based on the performance required.</td></tr>
+                                <tr><td class="p-3">Assessment = end-of-course test of knowledge recall.</td><td class="p-3">Assessment = evidence of on-the-job performance improvement.</td></tr>
+                                <tr><td class="p-3">Class time dominated by lecture and slides.</td><td class="p-3">Two-thirds or more of time devoted to practice with feedback.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-purple-900/20 border-l-2 border-purple-500 p-4 rounded-r text-purple-200 italic mt-4">
+                        "You would not give your child a PowerPoint lecture on how to swim and then throw him into the deep end of the pool." — Jefferson, Pollock & Wick, 2015
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mt-8">Why This Matters: The Learning × Transfer = Results Equation</h3>
+                    <p class="text-slate-300 leading-relaxed mb-4">
+                        The formula Learning × Transfer = Results makes explicit a truth that business leaders intuitively understand but L&D professionals sometimes resist: even perfect learning — a '10 out of 10' programme — produces zero results if transfer is zero. D3 addresses the learning side of this equation. It ensures that participants genuinely acquire the capability to perform ('Can I?') and are motivated to do so ('Will I?').
+                    </p>
+                    <p class="text-white font-medium text-sm mb-2">Three steps are required to effectively apply new knowledge or skill on the job:</p>
+                    <ul class="space-y-2 list-none text-slate-300 ml-2">
+                        <li class="flex items-start gap-2"><span class="text-purple-400 font-bold">1.</span> Recognise a relevant opportunity — identify the cues in a real situation that indicate the new skill is applicable.</li>
+                        <li class="flex items-start gap-2"><span class="text-purple-400 font-bold">2.</span> Retrieve the appropriate information and method from memory — which requires that it was well encoded in the first place.</li>
+                        <li class="flex items-start gap-2"><span class="text-purple-400 font-bold">3.</span> Adapt and apply it to the new situation — what learning theorists call 'far transfer' (Royer, 1979).</li>
+                    </ul>
+                    <p class="text-slate-400 text-sm mt-4 italic">How information was learned affects all three steps. Optimising D3 means selecting instructional methods and strategies based on research about how people learn, remember, and perform.</p>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div id="tab-sec2" class="nav-content fade-in space-y-6">
+                <header class="border-b border-purple-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-8 h-8 text-purple-400"></i> 2. The D3 Process: Step-by-Step
+                    </h2>
+                    <p class="text-slate-400 mt-2">The following steps describe how to execute D3 in the most rigorous way possible. They apply to the design and delivery of every learning initiative — whether classroom, e-learning, virtual, blended, on-the-job, or action learning.</p>
+                </header>
+
+                <!-- Accordions for the 9 Steps -->
+                <div class="space-y-3">
+                    
+                    <!-- Step 1 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step1')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">1</span> Start with Why — Before Every Programme AND Every Exercise</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step1" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="italic text-purple-300">The single greatest motivational driver for adult learning is understanding why it matters.</p>
+                                <p>The WHY must be answered at two levels:</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                    <div class="bg-slate-800/50 p-4 rounded border border-slate-700">
+                                        <h5 class="text-white font-bold mb-2">Level 1 — The Programme Level</h5>
+                                        <p class="text-xs">Before participants invest their time and energy, they need a credible and personally meaningful reason to actively engage. The WIIFM (What's in it for me?) must be answered at the programme level — not buried in a learning objective, but stated explicitly and compellingly in the first moments of the experience.</p>
+                                        <p class="text-[10px] text-slate-400 mt-2">Example: Keurig Green Mountain rebranded safety training to 'Going Home to Your Loved Ones as Healthy as When You Came to Work,' dramatically increasing participation.</p>
+                                    </div>
+                                    <div class="bg-slate-800/50 p-4 rounded border border-slate-700">
+                                        <h5 class="text-white font-bold mb-2">Level 2 — The Exercise Level</h5>
+                                        <p class="text-xs">Learners want to understand the rationale for each topic and exercise. The typical 'administrative approach' ('I am going to break you into small groups...') causes participants to focus on logistics rather than purpose.</p>
+                                        <p class="text-xs font-bold text-white mt-2">Sequence for every exercise:</p>
+                                        <ul class="text-xs">
+                                            <li>1. The WHY (connection to on-the-job performance)</li>
+                                            <li>2. The WHAT (what to do)</li>
+                                            <li>3. The HOW (process/logistics)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="bg-purple-900/20 p-3 rounded text-xs border-l-2 border-purple-500">
+                                    <strong class="text-purple-400 flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> The Rule</strong>
+                                    Always start with why — whether introducing a learning opportunity as a whole or a specific topic or exercise. Explain the rationale and the benefit BEFORE describing the process. The introduction/rationale must always be stated from the learner's perspective.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step2')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">2</span> Conduct Proper Performance Analysis — Define WHAT People Must DO</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step2" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="italic text-purple-300">Never ask SMEs 'What do you want people to know?' Ask instead: 'What do you want them to DO?'</p>
+                                
+                                <p class="font-bold text-white">Four conditions must be met before content can be designed effectively:</p>
+                                <ol class="list-decimal pl-5 space-y-1 text-xs">
+                                    <li>The business outcomes and expected benefits have been clearly defined (D1).</li>
+                                    <li>The performance required — the specific skills and behaviours employees must demonstrate on the job — has been determined through performance analysis.</li>
+                                    <li>The content has been winnowed down to only what is essential to perform the job.</li>
+                                    <li>The instructional methods match the performance required.</li>
+                                </ol>
+
+                                <div class="bg-blue-900/20 border-l-2 border-blue-500 p-4 rounded text-xs">
+                                    <strong class="flex items-center gap-1 mb-2 text-blue-300"><i data-lucide="info" class="w-4 h-4"></i> Performance Analysis Questions to Drive Content Design</strong>
+                                    <ul class="space-y-1.5 text-blue-100">
+                                        <li>• What specific actions must employees take on the job to achieve the business outcome?</li>
+                                        <li>• What do top performers do that average performers do not?</li>
+                                        <li>• What mistakes do poor performers make that better performers avoid?</li>
+                                        <li>• In what situations must employees be able to perform? (These become the practice scenarios.)</li>
+                                        <li>• What is the minimum knowledge required to perform these actions? (This is the content to teach.)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step3')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">3</span> Build the Value Chain — Map Every Activity to an Outcome</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step3" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="italic text-purple-300">The value chain is the master design tool that prevents scope creep and ensures coherence.</p>
+                                <p class="text-xs">The value chain for learning is a 'zoomed-in' version of the logic map that makes the connections between individual learning activities and business outcomes explicit. It serves as the primary design accountability tool.</p>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-2">
+                                    <div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+                                        <strong class="text-white block mb-1">1. Makes linkages explicit:</strong> Every learning activity is visibly connected to a required skill/behaviour, which connects to a business outcome.
+                                    </div>
+                                    <div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+                                        <strong class="text-white block mb-1">2. Creates shared understanding:</strong> Everyone can see why each element exists, improving relevance perception.
+                                    </div>
+                                    <div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+                                        <strong class="text-white block mb-1">3. Guards against scope creep:</strong> If a topic has no link to a performance requirement, eliminate it.
+                                    </div>
+                                    <div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+                                        <strong class="text-white block mb-1">4. Challenges design quality:</strong> Forces the question: 'Is this really the best instructional approach for this outcome?'
+                                    </div>
+                                </div>
+
+                                <p class="font-bold text-white text-xs">How to Build the Value Chain — Three Steps (Right-to-Left):</p>
+                                <ol class="list-decimal pl-5 space-y-1 text-xs">
+                                    <li>List key business outcomes (right column).</li>
+                                    <li>List critical actions/performances required (middle column).</li>
+                                    <li>Decide what combination of learning experiences ensures proficiency (left column).</li>
+                                </ol>
+
+                                <div class="bg-indigo-900/20 p-3 rounded text-xs border-l-2 border-indigo-500">
+                                    <strong class="flex items-center gap-1 mb-1 text-indigo-300"><i data-lucide="info" class="w-3 h-3"></i> Emerson Innovation</strong>
+                                    Emerson introduced color-coding of learning elements in the value chain to instantly distinguish active-engagement activities (green) from passive-listening activities (yellow/red). Any programme showing more than one-third passive listening is redesigned.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step4')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">4</span> Cut Content Ruthlessly — Use Business Objectives as the Filter</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step4" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="italic text-purple-300">Beyond a certain point, adding more content actually decreases the total amount learned.</p>
+                                <p class="text-xs">The most common error in corporate training is cognitive overload — attempting to cover too much content too quickly. Working memory has a strictly limited capacity.</p>
+                                
+                                <div class="overflow-x-auto border border-purple-900/30 rounded">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-purple-900/20 text-purple-300">
+                                            <tr><th class="p-2 w-1/2">Cognitive Overload Cause</th><th class="p-2 w-1/2">Solution</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-purple-900/20">
+                                            <tr><td class="p-2">Too much content delivered too fast.</td><td class="p-2">Apply the business objective filter: if a topic has no direct line of sight to the required on-the-job behaviour, cut it.</td></tr>
+                                            <tr><td class="p-2">'Slideuments' — slides packed with text that participants read while listening.</td><td class="p-2">Both streams compete for language processing. Slides should complement speech with visuals, not duplicate text.</td></tr>
+                                            <tr><td class="p-2">Extraneous images/audio added 'for interest'.</td><td class="p-2">They diminish learning by distracting. If it does not contribute to understanding, remove it.</td></tr>
+                                            <tr><td class="p-2">Content sequenced without adequate time for processing.</td><td class="p-2">Build in processing time: discussion, reflection, application. Connecting the dots IS the learning.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="bg-rose-900/20 border-l-2 border-rose-500 p-3 text-xs text-rose-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> The Two-Thirds Rule</strong>
+                                    Measure the actual time in your programme devoted to active practice and application versus absorbing content. Commit to two-thirds or more of learning time spent in active practice with feedback. If the ratio is below that, redesign.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step5')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">5</span> Design Instruction Based on How People Actually Learn</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step5" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-6">
+                                <p class="italic text-purple-300">Understanding neuroscience bottlenecks is not optional — it is foundational to effective design.</p>
+                                
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-white font-bold mb-2">Bottleneck 1: Attention</h5>
+                                    <p class="text-xs mb-3">Attention is strictly limited in breadth (no multi-tasking) and duration (~10 mins).</p>
+                                    <div class="overflow-x-auto border border-slate-700 rounded mb-2">
+                                        <table class="w-full text-left text-[11px]">
+                                            <thead class="bg-slate-900 text-slate-300"><tr><th class="p-2 w-1/3">Gagné's 9 Steps</th><th class="p-2">Corporate Application</th></tr></thead>
+                                            <tbody class="divide-y divide-slate-800">
+                                                <tr><td class="p-2 font-medium">1. Gain Attention</td><td class="p-2">Open with a question, surprising stat, or demo. Never housekeeping.</td></tr>
+                                                <tr><td class="p-2 font-medium">2. Explain Objectives (WIIFM)</td><td class="p-2">State objective as a benefit to the participant.</td></tr>
+                                                <tr><td class="p-2 font-medium">3. Recall Prior Knowledge</td><td class="p-2">Use analogies. All learning builds on prior learning.</td></tr>
+                                                <tr><td class="p-2 font-medium">4. Present New Content</td><td class="p-2">Chunk into 10-min segments. Sequence simple to complex.</td></tr>
+                                                <tr><td class="p-2 font-medium">5. Provide Guidance</td><td class="p-2">Offer mnemonics, visual frameworks, advance organizers.</td></tr>
+                                                <tr><td class="p-2 font-medium">6. Elicit Performance</td><td class="p-2">Time to practise actual skill required on job.</td></tr>
+                                                <tr><td class="p-2 font-medium">7. Provide Feedback</td><td class="p-2">Specific, actionable feedback on practice.</td></tr>
+                                                <tr><td class="p-2 font-medium">8. Assess Performance</td><td class="p-2">Reflect real-world application, not rote recall.</td></tr>
+                                                <tr><td class="p-2 font-medium">9. Enhance Transfer</td><td class="p-2">Provide job aids, manager coaching guides.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-white font-bold mb-2">Bottleneck 2: Working Memory</h5>
+                                    <p class="text-xs">Capacity is strictly limited. Avoid 'redundancy effect' (reading text while listening to same words). Use relevant images to complement speech via separate processing channels.</p>
+                                </div>
+
+                                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                                    <h5 class="text-white font-bold mb-2">Bottleneck 3: Encoding & Retrieval</h5>
+                                    <p class="text-xs mb-2">Requires answering YES to: 'Does this make sense?' AND 'Does this have meaning for me?'</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                                        <li>Use advance organizers (scaffolds).</li>
+                                        <li>Elaborative rehearsal (explain to a partner).</li>
+                                        <li>Self-generation of connections (create own examples).</li>
+                                        <li>Spaced learning (revisit at intervals).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step6')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">6</span> Apply the AGES Model — Variables That Drive Retention</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step6" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="text-xs">The AGES model summarises four variables with the strongest research-backed impact on learning through the hippocampus:</p>
+                                
+                                <div class="overflow-x-auto border border-purple-900/30 rounded">
+                                    <table class="w-full text-left text-[11px]">
+                                        <thead class="bg-purple-900/20 text-purple-300">
+                                            <tr><th class="p-2 w-1/4">Element</th><th class="p-2">Design Implications</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-purple-900/20">
+                                            <tr><td class="p-2 font-bold text-white">A — Attention</td><td class="p-2">10-minute segments with hooks. No phones. Engaging openings.</td></tr>
+                                            <tr><td class="p-2 font-bold text-white">G — Generation</td><td class="p-2">Build in teach-backs, reflection prompts, 'generate your own example' exercises.</td></tr>
+                                            <tr><td class="p-2 font-bold text-white">E — Emotions</td><td class="p-2">Create psychological safety. Use humour/stories. Raise 'level of concern' through relevance, not fear.</td></tr>
+                                            <tr><td class="p-2 font-bold text-white">S — Spacing</td><td class="p-2">Build spaced repetition. Use pre-work, in-session revisits, post-programme reinforcement.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step7')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">7</span> Prioritise Practice with Feedback Above All Else</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step7" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="italic text-purple-300">'We know from the body of research that learning occurs through the practice and feedback components.' — Salas et al., 2012</p>
+                                <p class="text-xs">Despite this, practice is the element most frequently cut when time pressure builds. This is false economy. Consider the 'flipped classroom' model to free up live time for practice.</p>
+                                
+                                <p class="font-bold text-white text-xs mt-2">Practice Design Requirements:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Every skill objective must have a corresponding practice activity.</li>
+                                    <li>Practice must include specific, actionable feedback (facilitator, peer, or system).</li>
+                                    <li>Start simple, progress to complex. Include discrimination practice (knowing when NOT to use a skill).</li>
+                                    <li>Build in 'desirable difficulties' — error training produces superior long-term learning.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 8 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step8')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">8</span> Engage the Heart as Well as the Mind</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step8" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="text-xs">Behaviour change requires more than cognitive understanding — it requires emotional engagement.</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <h5 class="text-white font-bold mb-1 text-xs">Vroom's Expectancy Model</h5>
+                                        <ul class="space-y-1 text-[11px] bg-slate-800/50 p-2 rounded">
+                                            <li><strong class="text-purple-300">Expectancy:</strong> Belief effort leads to performance. (Show examples of success).</li>
+                                            <li><strong class="text-purple-300">Instrumentality:</strong> Belief performance gets rewarded. (Connect to recognition).</li>
+                                            <li><strong class="text-purple-300">Valence:</strong> Value of reward. (Tailor WIIFM to audience).</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h5 class="text-white font-bold mb-1 text-xs">Adult Learning Principles</h5>
+                                        <ul class="space-y-1 text-[11px] bg-slate-800/50 p-2 rounded">
+                                            <li>• Goal-oriented: frame in their goals.</li>
+                                            <li>• Learn from experience: use simulations.</li>
+                                            <li>• Need respect: treat as SMEs of own work.</li>
+                                            <li>• Self-directed: facilitate, don't lecture.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 9 -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d3-step9')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-purple-600/30 flex items-center justify-center text-purple-400 text-sm">9</span> Run an In-Process Quality Check (Exhibit D3.2)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="d3-step9" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p class="text-xs">Positive post-course reactions do not predict transfer. Low scores on perceived relevance/utility ARE reliable warning signals.</p>
+                                
+                                <div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+                                    <h5 class="text-white font-bold mb-2 text-xs">Utility & Relevance Survey (Scale 1-5)</h5>
+                                    <ol class="list-decimal pl-4 space-y-1 text-xs text-slate-300">
+                                        <li>The learning was directly relevant to my job. <span class="italic text-slate-500">('Can I?')</span></li>
+                                        <li>I feel well-prepared to use what I learned. <span class="italic text-slate-500">('Can I?')</span></li>
+                                        <li>Using what I learned will improve my performance. <span class="italic text-slate-500">('Will I?')</span></li>
+                                        <li>I feel motivated to put the learning to work. <span class="italic text-slate-500">('Will I?')</span></li>
+                                    </ol>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Investigate low scores before next cohort. Do NOT rely on happiness ratings alone.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div id="tab-sec3" class="nav-content fade-in space-y-8">
+                <header class="border-b border-purple-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="refresh-cw" class="w-8 h-8 text-purple-400"></i> 3. Driving Learning Transfer (D4)
+                    </h2>
+                    <p class="text-slate-400 mt-2">What D3 Must Set Up</p>
+                </header>
+
+                <p class="text-slate-300 leading-relaxed text-sm">
+                    D3 is responsible not only for the quality of the guided learning experience but also for setting up the conditions that will determine whether transfer occurs.
+                </p>
+
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold text-white">The Transfer Problem</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                            <strong class="text-rose-400 block mb-1">1. No one accepts responsibility.</strong>
+                            L&D says job ends with class. Managers say it's L&D's job. Transfer falls into no-man's land.
+                        </div>
+                        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                            <strong class="text-rose-400 block mb-1">2. No preemptive action.</strong>
+                            Waiting for transfer to fail. Instead, do a 'pre-mortem' to prevent failure modes.
+                        </div>
+                        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                            <strong class="text-rose-400 block mb-1">3. Inadequate systems.</strong>
+                            Historical lack of tools. Now we have systems for automated reminders and manager dashboards.
+                        </div>
+                    </div>
+
+                    <div class="bg-purple-900/20 border-l-2 border-purple-500 p-4 rounded-r text-purple-200 text-sm">
+                        <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-4 h-4"></i> The Transfer Climate</strong>
+                        The American Express study (2007) proved transfer climate matters more than instructional method. High-improvement leaders' direct reports increased productivity 42% vs 16% for low-improvement leaders. Differentiator: Manager discussion, endorsement, and expected recognition.
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mt-6">The Special Role of Managers</h3>
+                    <p class="text-sm text-slate-300 mb-2">Kirkpatrick's Range of Manager Responses to Training:</p>
+                    <div class="overflow-x-auto border border-purple-900/30 rounded">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-800 text-slate-300">
+                                <tr><th class="p-2">Manager Behaviour</th><th class="p-2">Impact on Transfer</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700/50">
+                                <tr><td class="p-2 font-medium">Actively prevents use</td><td class="p-2 text-rose-400">Catastrophic. Destroys ROI.</td></tr>
+                                <tr><td class="p-2 font-medium">Indifferent / silent</td><td class="p-2 text-orange-400">Negative. Silence = 'don't waste your time.'</td></tr>
+                                <tr><td class="p-2 font-medium">Encourages use</td><td class="p-2 text-emerald-400">Positive. Raises probability.</td></tr>
+                                <tr><td class="p-2 font-medium">Requires use as standard practice</td><td class="p-2 text-blue-400 font-bold">Most powerful. Transfer becomes universal.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mt-6">Six Essential Elements of Transfer Support</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-slate-800/50 p-3 rounded border border-slate-700"><strong class="text-purple-300 block mb-1">1. Schedule of Events</strong> Clear calendar of post-instruction activities.</div>
+                        <div class="bg-slate-800/50 p-3 rounded border border-slate-700"><strong class="text-purple-300 block mb-1">2. Reminders</strong> Regular prompts combat the forgetting curve.</div>
+                        <div class="bg-slate-800/50 p-3 rounded border border-slate-700"><strong class="text-purple-300 block mb-1">3. Accountability</strong> Report progress. Action plans without reporting are theatre.</div>
+                        <div class="bg-slate-800/50 p-3 rounded border border-slate-700"><strong class="text-purple-300 block mb-1">4. Feedback & Coaching</strong> Essential for deliberate practice on the job.</div>
+                        <div class="bg-slate-800/50 p-3 rounded border border-slate-700"><strong class="text-purple-300 block mb-1">5. Performance Support</strong> Job aids at moment of need reduce barriers.</div>
+                        <div class="bg-slate-800/50 p-3 rounded border border-slate-700"><strong class="text-purple-300 block mb-1">6. Finish Line</strong> Specific point in time for achievement review.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4 -->
+            <div id="tab-sec4" class="nav-content fade-in space-y-6">
+                <header class="border-b border-purple-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="layers" class="w-8 h-8 text-purple-400"></i> 4. Key Frameworks, Models, and Research
+                    </h2>
+                    <p class="text-purple-300/70 mt-2 text-sm">Click any card to flip and explore the 9 framework details.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- 4.1 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-purple-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="calculator" class="w-12 h-12 text-purple-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.1 The Core Equation</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Learning × Transfer = Results</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-purple-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-3 border-b border-purple-900/50 pb-2 text-sm">Learning × Transfer = Results</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">The foundational formula of D3 and D4. Even a '10 out of 10' learning experience produces zero results if transfer is zero. Improving transfer produces dramatically greater ROI per dollar invested than further improving instruction.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.2 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-fuchsia-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="battery-charging" class="w-12 h-12 text-fuchsia-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.2 Expectancy Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Vroom (1994)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-fuchsia-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-fuchsia-300 font-bold mb-3 border-b border-fuchsia-900/50 pb-2 text-sm">Vroom's Expectancy Model</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Motivation is the product of: Expectancy (effort leads to performance), Instrumentality (performance gets rewarded), and Valence (value of reward). All three must be addressed in design.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.3 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="list-checks" class="w-12 h-12 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.3 9 Steps of Instruction</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Gagné et al. (2004)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm">Gagné's 9 Steps</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Foundational ID framework. Corporate context priorities: gain attention first, state WIIFM objectives, ensure practice, and build retention/transfer support.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.4 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="cpu" class="w-12 h-12 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.4 The AGES Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Neuroscience Checklist</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm">AGES Model</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Attention, Generation, Emotions, Spacing. Translates brain research into actionable design principles for Phase II review.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.5 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="users" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.5 Adult Learning</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Knowles et al. (2011)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-3 border-b border-rose-900/50 pb-2 text-sm">Adult Learning Principles</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Adults are practical/relevance-driven, goal-oriented, learn from experience (practice), require respect, and are self-directed.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.6 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="thermometer" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.6 LTSI</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Transfer Climate</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm">Learning Transfer Systems Inventory</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Assesses transfer climate across Ability, Motivation, and Environment clusters. Identify lowest-scoring factors as priority improvements.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.7 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-cyan-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="repeat" class="w-12 h-12 text-cyan-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.7 Deliberate Practice</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Ericsson (1993)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-cyan-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-cyan-300 font-bold mb-3 border-b border-cyan-900/50 pb-2 text-sm">Deliberate Practice</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">1–3 months of daily deliberate on-the-job practice is required before a new behaviour becomes automatic. Post-training transfer support is not optional.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.8 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-orange-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="link" class="w-12 h-12 text-orange-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.8 Value Chain</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Alignment Map</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-3 border-b border-orange-900/50 pb-2 text-sm">Value Chain for Learning</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Maps learning activities to performance requirements and business outcomes. Enforces design accountability and prevents scope creep.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.9 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-pink-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="bar-chart-horizontal" class="w-12 h-12 text-pink-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.9 Manager Responses</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Kirkpatrick (1998)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-pink-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-pink-300 font-bold mb-3 border-b border-pink-900/50 pb-2 text-sm">Manager Responses to Training</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Continuum from prevention through indifference (negative) to encouragement and requirement. Requiring use produces most powerful transfer.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 5 -->
+            <div id="tab-sec5" class="nav-content fade-in space-y-6">
+                <header class="border-b border-purple-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-8 h-8 text-purple-400"></i> 5. D3 Checklist (Exhibit D3.3)
+                    </h2>
+                    <p class="text-slate-400 mt-2">Use this checklist to assess how well your programme delivers for application. Every item should be confirmed before delivery.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- Core Checklist -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <div class="bg-purple-900/20 px-5 py-3 border-b border-purple-900/40 font-bold text-white">
+                            Design and Delivery — Core
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Motivate: WIIFM is answered at programme and exercise levels.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c1" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c1" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c1" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                            <!-- Snipped repetitive checklist items for compactness, adding key ones -->
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Practice: Sufficient time for meaningful practice with feedback (two-thirds of time).</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c2" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c2" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c2" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Calibrate: Cognitive load manageable; content winnowed via business objectives.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c3" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c3" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="c3" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transfer Design -->
+                    <div class="glass-card rounded-xl border border-fuchsia-900/40 overflow-hidden">
+                        <div class="bg-fuchsia-900/20 px-5 py-3 border-b border-fuchsia-900/40 font-bold text-white">
+                            Value Chain and Transfer Design
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">A value chain maps every activity to behavior to business outcome.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="t1" class="accent-fuchsia-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="t1" class="accent-fuchsia-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="t1" class="accent-fuchsia-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">A schedule of post-instruction transfer activities is built in.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="t2" class="accent-fuchsia-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="t2" class="accent-fuchsia-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="t2" class="accent-fuchsia-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6 -->
+            <div id="tab-sec6" class="nav-content fade-in space-y-8">
+                <header class="border-b border-purple-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-purple-400"></i> 6. Recommendations
+                    </h2>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- L&D Front/Back Cards -->
+                    <div class="perspective w-[280px] h-[320px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="user-check" class="w-8 h-8 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">For L&D Leaders 1</h3>
+                                <p class="text-slate-400 text-xs">Value Chains & Practice</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <ul class="text-xs text-slate-300 space-y-3 list-disc pl-4">
+                                    <li>Create a detailed value chain for every new programme.</li>
+                                    <li>Measure active practice ratio. Aim for 2/3+. Redesign if short.</li>
+                                    <li>Poll learners on relevance & utility (Exhibit D3.2). Fix low scores.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[320px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="bar-chart" class="w-8 h-8 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">For L&D Leaders 2</h3>
+                                <p class="text-slate-400 text-xs">Transfer & Managers</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <ul class="text-xs text-slate-300 space-y-3 list-disc pl-4">
+                                    <li>Build a transfer support schedule into design.</li>
+                                    <li>Provide managers succinct materials (brief, prep-guide).</li>
+                                    <li>Share evidence of manager impact on ROI to increase engagement.</li>
+                                    <li>Hold a 'pre-mortem' before launch to prevent failure modes.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Line Leader Front/Back Cards -->
+                    <div class="perspective w-[280px] h-[320px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="building" class="w-8 h-8 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">For Line Leaders 1</h3>
+                                <p class="text-slate-400 text-xs">Design & Time Challenge</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <ul class="text-xs text-slate-300 space-y-3 list-disc pl-4">
+                                    <li>Ask to see value chain. Ensure links to business outcome.</li>
+                                    <li>Ask agenda ratio: if < 2/3 practice, challenge design.</li>
+                                    <li>Request relevance/utility ratings, not just satisfaction.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[320px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="shield-check" class="w-8 h-8 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">For Line Leaders 2</h3>
+                                <p class="text-slate-400 text-xs">Environment & Culture</p>
+                                <div class="mt-auto pt-4 text-[11px] text-purple-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <ul class="text-xs text-slate-300 space-y-3 list-disc pl-4">
+                                    <li>Ask managers what they did pre/post training to support reports. Hold accountable.</li>
+                                    <li>Ensure training aligns with rewards/incentives.</li>
+                                    <li>Set clear expectation that using learning is "how we do things here."</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 7 -->
+            <div id="tab-sec7" class="nav-content fade-in space-y-6">
+                <header class="border-b border-purple-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="zap" class="w-8 h-8 text-purple-400"></i> 7. Quick Reference
+                    </h2>
+                </header>
+
+                <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden mb-8">
+                    <div class="bg-purple-900/20 px-5 py-3 border-b border-purple-900/40 font-bold text-white">
+                        Common Mistakes vs The Right Approach
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-black/20 text-purple-300">
+                                <tr><th class="p-3 w-1/2">Mistake</th><th class="p-3 w-1/2">Right Approach</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-purple-900/20 text-slate-300">
+                                <tr><td class="p-3">Opening with housekeeping/objectives.</td><td class="p-3 text-emerald-400">Open with something that demands attention.</td></tr>
+                                <tr><td class="p-3">Asking SMEs 'What to know?'</td><td class="p-3 text-emerald-400">Ask 'What to DO on the job?'</td></tr>
+                                <tr><td class="p-3">Cutting practice time when overloaded.</td><td class="p-3 text-emerald-400">Cut content, not practice.</td></tr>
+                                <tr><td class="p-3">Leaving transfer to chance.</td><td class="p-3 text-emerald-400">Build 6-element transfer support process.</td></tr>
+                                <tr><td class="p-3">Treating manager indifference as neutral.</td><td class="p-3 text-emerald-400">Indifference is negative. Make engagement required.</td></tr>
+                                <tr><td class="p-3">Delivering content in a single block.</td><td class="p-3 text-emerald-400">Use spacing effect. Break into segments.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center p-8 md:p-10 border border-purple-500/30 rounded-[2rem] bg-gradient-to-b from-purple-900/20 to-black/40 shadow-2xl relative overflow-hidden">
+                    <h3 class="text-purple-400 uppercase tracking-widest font-black text-sm mb-4 purple-glow">D3 in One Paragraph</h3>
+                    <p class="text-sm md:text-base text-slate-300 leading-relaxed font-medium">
+                        The Third Discipline — Deliver for Application — requires that learning be designed and delivered to maximise application, not merely knowledge acquisition. This means starting with why, mapping activities via value chain, cutting non-essential content, allocating 2/3+ time to practice, engaging hearts and minds, and using neuroscience-grounded methods. It means owning the transfer phase — assessing climate, equipping managers, and building reinforcement into design. Learning not applied is scrap.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.nav-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            if(target) {
+                void target.offsetWidth; 
+                target.classList.add('active');
+            }
+            
+            const btn = document.getElementById(`btn-${tabId}`);
+            if(btn) btn.classList.add('active');
+
+            if (window.innerWidth < 768) {
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                content.style.maxHeight = null;
+            } else {
+                content.classList.add('expanded');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>

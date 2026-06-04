@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D1: Define Business Outcomes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Premium Blue Dark Theme Overrides */
+        body {
+            background-color: #020617; /* slate-950 */
+            color: #cbd5e1; /* slate-300 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 10px; } /* blue-900 */
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; } /* blue-600 */
+
+        /* Animations & Glows */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .blue-glow { text-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+        .box-glow { box-shadow: 0 0 30px rgba(37, 99, 235, 0.15), inset 0 0 20px rgba(37, 99, 235, 0.05); }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7); /* slate-900 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.2); /* blue-500 */
+        }
+
+        /* Navigation */
+        .nav-content { display: none; }
+        .nav-content.active { display: block; }
+        
+        .nav-btn.active {
+            background: rgba(37, 99, 235, 0.15); /* blue-600 */
+            color: #60a5fa; /* blue-400 */
+            border-left-color: #3b82f6; /* blue-500 */
+        }
+
+        /* Accordions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            opacity: 0;
+        }
+        .accordion-content.expanded {
+            opacity: 1;
+        }
+        .accordion-icon { transition: transform 0.3s ease; }
+        .expanded .accordion-icon { transform: rotate(180deg); }
+
+        /* Background Pattern */
+        .bg-mesh {
+            background-image: radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(29, 78, 216, 0.1) 0px, transparent 50%);
+        }
+
+        /* Flashcard & Horizontal Scroll Design Principles */
+        .perspective { perspective: 1000px; }
+        .transform-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card.flipped .transform-3d { transform: rotateY(180deg); }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-mesh relative overflow-hidden">
+
+    <!-- Background Accents -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-blue-900/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-blue-800/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-80 bg-[#020617]/80 backdrop-blur-xl border-r border-blue-900/30 flex flex-col sticky top-0 md:h-screen shrink-0 z-20 shadow-2xl">
+        <div class="p-6 border-b border-blue-900/30">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-blue-900/30 border border-blue-500/30 text-blue-400 text-[10px] font-bold uppercase tracking-widest mb-4">
+                <i data-lucide="book-open" class="w-3 h-3"></i> L&D STANDARDIZATION GUIDE
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight mb-2 blue-glow">
+                D1: Define Business Outcomes
+            </h1>
+            <p class="text-xs text-blue-200/60 font-medium">A Complete Step-by-Step Implementation Guide</p>
+            <p class="text-[10px] text-slate-500 mt-1">Based on The Six Disciplines of Breakthrough Learning</p>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto flex flex-col gap-1" id="nav-container">
+            <button onclick="switchMainTab('intro')" id="btn-intro" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="home" class="w-4 h-4"></i> Overview & Summary
+            </button>
+            <button onclick="switchMainTab('sec1')" id="btn-sec1" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i> 1. Why D1 Exists
+            </button>
+            <button onclick="switchMainTab('sec2')" id="btn-sec2" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="shield-question" class="w-4 h-4"></i> 2. Pre-Requisite
+            </button>
+            <button onclick="switchMainTab('sec3')" id="btn-sec3" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="list-ordered" class="w-4 h-4"></i> 3. The D1 Process (8 Steps)
+            </button>
+            <button onclick="switchMainTab('sec4')" id="btn-sec4" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="layers" class="w-4 h-4"></i> 4. Key Frameworks
+            </button>
+            <button onclick="switchMainTab('sec5')" id="btn-sec5" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i> 5. D1 Checklist
+            </button>
+            <button onclick="switchMainTab('sec6')" id="btn-sec6" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="users" class="w-4 h-4"></i> 6. Recommendations
+            </button>
+            <button onclick="switchMainTab('sec7')" id="btn-sec7" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="zap" class="w-4 h-4"></i> 7. Quick Reference
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 lg:p-12 h-full md:h-screen overflow-y-auto relative z-10 scroll-smooth">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- INTRO TAB -->
+            <div id="tab-intro" class="nav-content active fade-in space-y-8">
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden box-glow border-t-2 border-t-blue-500">
+                    <i data-lucide="quote" class="absolute top-6 right-6 w-16 h-16 text-blue-500/10"></i>
+                    <p class="text-xl md:text-2xl font-bold text-white leading-relaxed italic relative z-10">
+                        "The only reason that learning functions exist is to drive business outcomes."
+                    </p>
+                    <p class="mt-4 text-blue-400 font-medium">— Rita Smith, VP Enterprise Learning, Ingersoll Rand</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-blue-500">
+                        <h3 class="text-blue-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4"></i> The Only Rule</h3>
+                        <p class="text-white font-medium">"Always start with business needs, not solutions."</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-red-500/70">
+                        <h3 class="text-red-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="triangle-alert" class="w-4 h-4"></i> The Risk</h3>
+                        <p class="text-white font-medium">Getting D1 wrong cannot be fixed by clever design or technology.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-emerald-500/70">
+                        <h3 class="text-emerald-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4"></i> The Payoff</h3>
+                        <p class="text-white font-medium">"Strategic partnership, management buy-in, and measurable results."</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-purple-500/70">
+                        <h3 class="text-purple-400 font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-2"><i data-lucide="brain" class="w-4 h-4"></i> The Mindset</h3>
+                        <p class="text-white font-medium">"L&D professionals as business partners, not order-takers."</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <div id="tab-sec1" class="nav-content fade-in space-y-8">
+                <header class="border-b border-blue-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="lightbulb" class="w-8 h-8 text-blue-400"></i> 1. Why D1 Exists: The Foundational Philosophy
+                    </h2>
+                </header>
+                
+                <p class="text-slate-300 leading-relaxed text-lg">
+                    D1 is the bedrock of the entire 6Ds framework. Every other discipline — design, delivery, transfer, support, measurement — depends entirely on how well you execute D1. If the foundation is weak, the entire initiative is at risk, and no amount of clever design, brilliant facilitation, or technology can compensate.
+                </p>
+
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold text-white">The Core Argument</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        In a competitive market, companies invest in learning for one reason: to improve performance. Business leaders do not care about training per se — they care about results. Training is a means to an end, one strategy among many in the organisation's toolkit. It creates value only when it measurably contributes to achieving organisational goals.
+                    </p>
+                    <div class="bg-blue-900/20 border-l-2 border-blue-500 p-4 rounded-r text-blue-200 italic">
+                        "It's not about the training; it's about the results." — Trolley, 2006
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Gilbert's concept of worthy performance is useful here: performance is 'worthy' when the value of the accomplishment exceeds the cost of the behaviours required to achieve it. Good performance produces high-value outcomes at relatively low input cost. L&D departments are not exempt from this logic — they too must demonstrate that their activities are worthy.
+                    </p>
+
+                    <h3 class="text-xl font-bold text-white mt-8">Why L&D Professionals Must 'Start with Why'</h3>
+                    <p class="text-slate-300 leading-relaxed">Simon Sinek's Golden Circle model argues that great leaders inspire action by starting with WHY, not WHAT or HOW. The same applies to learning:</p>
+                    <ul class="space-y-2 list-disc list-inside text-slate-300 ml-2">
+                        <li>Starting with WHY (the business outcome) inspires participants to learn and apply.</li>
+                        <li>It inspires managers to send their people to training and support transfer.</li>
+                        <li>It inspires supervisors to invest time in pulling learning through on the job.</li>
+                        <li>Without a clear 'why,' initiatives become 'feel-good' programmes with no accountability.</li>
+                    </ul>
+
+                    <div class="glass-card p-8 rounded-2xl border border-blue-500/50 box-glow text-center mt-8">
+                        <h4 class="text-blue-400 font-bold uppercase tracking-widest text-xs mb-4 flex justify-center items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> The Equation That Changes Everything</h4>
+                        <p class="text-2xl md:text-3xl font-black text-white mb-4 tracking-tight">Learning × Transfer = Results</p>
+                        <p class="text-blue-100/80">Even perfect learning produces zero results if transfer is zero. The real work begins when the class ends.</p>
+                    </div>
+
+                    <p class="text-slate-300 leading-relaxed">
+                        This means that from the very first conversation about a potential programme, the L&D professional must be oriented toward the post-training world — not just the learning event itself.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div id="tab-sec2" class="nav-content fade-in space-y-8">
+                <header class="border-b border-blue-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="shield-question" class="w-8 h-8 text-blue-400"></i> 2. Pre-Requisite: Is Training Even the Right Solution?
+                    </h2>
+                </header>
+
+                <p class="text-slate-300 leading-relaxed text-lg">
+                    Before any D1 work begins in earnest, you must confirm that training is an appropriate intervention. Many business requests for training are actually performance problems that training cannot fix. Offering training when the root cause is environmental or systemic wastes resources and erodes L&D's credibility.
+                </p>
+
+                <div class="glass-card p-6 rounded-xl border border-blue-900/50">
+                    <h3 class="text-white font-bold mb-3">The Performance Gap Diagnostic</h3>
+                    <p class="text-slate-300 mb-4 text-sm">Training is appropriate when the root cause of a performance gap is lack of knowledge, skill, or capability. It is NOT appropriate when the problem is caused by:</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300">
+                        <li class="flex gap-2"><i data-lucide="x" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i> Unclear expectations — employees do not know what is expected of them.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i> Lack of feedback — employees do not know how they are performing.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i> Incentive misalignment — what is rewarded conflicts with what is taught.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i> Process or system failures — the work processes themselves are broken.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i> Resource constraints — employees lack the tools, time, or authority to perform.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i> Motivation issues — employees can do the job but choose not to.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-900/20 border-l-4 border-blue-500 p-5 rounded-r">
+                    <h4 class="text-blue-400 font-bold text-sm uppercase tracking-wider mb-2 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4"></i> The Diagnostic Question to Ask First</h4>
+                    <p class="text-white font-medium mb-2">• Could employees do it if their life depended on it?</p>
+                    <ul class="text-sm text-slate-300 space-y-1 ml-4">
+                        <li>• If YES → the problem is motivational/environmental, not a training issue.</li>
+                        <li>• If NO → training may be appropriate. Proceed to D1 process.</li>
+                    </ul>
+                </div>
+
+                <h3 class="text-xl font-bold text-white mt-8">Exhibit I.1 Equivalent — Before You Design Anything</h3>
+                <p class="text-slate-400 text-sm mb-4">Run through these checks before committing to a learning solution:</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-blue-900/50 bg-blue-900/10">
+                                <th class="p-3 text-sm font-bold text-white">Question</th>
+                                <th class="p-3 text-sm font-bold text-blue-400">If the Answer Is...</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-slate-300 divide-y divide-blue-900/20">
+                            <tr>
+                                <td class="p-3">Is there a genuine knowledge/skill gap?</td>
+                                <td class="p-3">No → Investigate motivation, environment, or process issues first.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">Have non-training solutions been tried or ruled out?</td>
+                                <td class="p-3">No → Explore coaching, job redesign, process change, incentives.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">Is there a clear performance standard being missed?</td>
+                                <td class="p-3">No → Define the standard before designing training.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">Is management willing to support transfer?</td>
+                                <td class="p-3">No → Training alone will fail. Address transfer climate first.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">Is there a specific, measurable business need?</td>
+                                <td class="p-3">No → Do not proceed. Complete the D1 process first.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="glass-card p-6 rounded-xl border-l-4 border-l-amber-500/70 mt-6">
+                    <h4 class="text-amber-400 font-bold text-sm uppercase tracking-wider mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> A Non-Negotiable Policy</h4>
+                    <p class="text-slate-200">Establish an organisational policy: no learning initiative will be designed or delivered without a sound, explicit business rationale and an executive sponsor. No sponsor = no programme (Ingersoll Rand practice).</p>
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div id="tab-sec3" class="nav-content fade-in space-y-6">
+                <header class="border-b border-blue-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-8 h-8 text-blue-400"></i> 3. The D1 Process: Step-by-Step
+                    </h2>
+                    <p class="text-slate-400 mt-2">The following steps describe how to execute D1 in the most rigorous, impactful way possible. This is not a one-meeting checklist — it is an ongoing discipline that requires consultative skill, business acumen, and structured follow-through.</p>
+                </header>
+
+                <!-- Accordion for the 8 Steps -->
+                <div class="space-y-3">
+                    
+                    <!-- Step 1 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step1')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">1</span> Build Your Business Knowledge (Before Any Stakeholder Meeting)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step1" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>You cannot credibly discuss business outcomes if you do not understand the business. L&D professionals who speak only in learning jargon are not taken seriously as strategic partners. Invest time in understanding your organisation deeply before sitting down with any business leader.</p>
+                                
+                                <h4 class="font-bold text-white pt-2">The Business Knowledge Self-Test (Exhibit D1.2)</h4>
+                                <p class="text-xs text-slate-400">Answer these questions about the business units you support. If you cannot answer them, do your homework first:</p>
+                                <div class="overflow-x-auto border border-blue-900/30 rounded">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-blue-900/20 text-xs uppercase text-blue-400">
+                                            <tr><th class="p-2">Question</th><th class="p-2">Why It Matters for L&D</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-blue-900/20 text-xs">
+                                            <tr><td class="p-2 font-medium text-slate-200">1. What is our most important source of revenue?</td><td class="p-2 text-slate-400">Links training investment to revenue-generating activities.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">2. What is the most important driver of our growth?</td><td class="p-2 text-slate-400">Prioritises initiatives that accelerate the growth engine.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">3. What are the core elements of our strategy?</td><td class="p-2 text-slate-400">Ensures L&D portfolio aligns with strategic intent.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">4. Who is our main competitor?</td><td class="p-2 text-slate-400">Frames urgency and performance gaps in competitive context.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">5. What is the greatest threat we face?</td><td class="p-2 text-slate-400">Identifies risk areas where human capability is critical.</td></tr>
+                                            <tr><td class="p-2 font-medium text-slate-200">6. What is our greatest human capital challenge?</td><td class="p-2 text-slate-400">Directly links L&D to the organisation's talent agenda.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="font-bold text-white pt-2">Practical steps to build business knowledge:</p>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li>Read the business or strategic plans for the units you support, especially sections on key opportunities and threats.</li>
+                                    <li>Ask to sit in on budget reviews and marketing discussions — absorb business language and concerns by osmosis.</li>
+                                    <li>Find a business mentor or colleague who can explain financial and strategic concepts you are unfamiliar with.</li>
+                                    <li>Use the Internet and annual reports to familiarise yourself with industry terminology and competitive dynamics.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step2')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">2</span> Receive the Request — Respond as a Consultant, Not an Order-Taker</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step2" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>When a business leader says 'I need a training programme on X,' the temptation is to immediately start designing. Resist this. The stated request is the beginning of the conversation, not the brief.</p>
+                                <p class="font-bold text-white">The correct response to any training request:</p>
+                                <blockquote class="border-l-2 border-blue-500 pl-4 py-1 italic text-blue-100 bg-blue-900/10 rounded-r">
+                                    "I can help you solve your problem. Training takes time and costs money. We want to be sure you gain value from the investment. The better we understand your performance challenge and what you are trying to accomplish, the better an intervention we can deliver. Would you be willing to spend a few minutes answering some questions?"
+                                </blockquote>
+                                <p>This framing — drawn from Stolovitch and Keeps (2004) — positions the discussion as being in the business leader's best interests. It is professional, friendly, and does not promise training as the solution.</p>
+                                <div class="bg-blue-900/20 p-4 rounded text-xs">
+                                    <strong class="text-blue-400 flex items-center gap-1 mb-1"><i data-lucide="info" class="w-4 h-4"></i> If the leader can meet now:</strong>
+                                    <ul class="space-y-1">
+                                        <li>• Seize the moment — schedule an on-the-spot discussion.</li>
+                                        <li>• If not, set up a 30-minute meeting within the next few days.</li>
+                                        <li>• Do not let the request sit uncontested for long — assumptions harden quickly.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step3')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">3</span> Prepare for the Stakeholder Interview</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step3" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Good interviews require preparation. Going in without background work signals that you do not value the business leader's time and that you are not a credible partner.</p>
+                                <h4 class="font-bold text-white pt-2">Exhibit D1.3 — Interview Preparation Checklist</h4>
+                                <p class="text-xs font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1"><i data-lucide="check-square" class="w-3 h-3"></i> Before the Meeting</p>
+                                <ul class="space-y-2">
+                                    <li class="flex gap-2 bg-white/5 p-2 rounded"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Read the relevant business plans, annual reports, and any previous training evaluation data for this function.</li>
+                                    <li class="flex gap-2 bg-white/5 p-2 rounded"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Review any prior communications or briefs related to this request.</li>
+                                    <li class="flex gap-2 bg-white/5 p-2 rounded"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Research the business unit's key metrics, recent performance trends, and strategic priorities.</li>
+                                    <li class="flex gap-2 bg-white/5 p-2 rounded"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Know exactly what outcomes you want from the interview before you walk in.</li>
+                                    <li class="flex gap-2 bg-white/5 p-2 rounded"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Schedule the interview in advance; state the objective, the questions you need answered, and the time required (typically 30 minutes).</li>
+                                    <li class="flex gap-2 bg-white/5 p-2 rounded"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Prepare your opening: meet and greet, state the value of the conversation, propose an agenda, check for agreement.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step4')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">4</span> Conduct the Stakeholder Interview Using the Outcomes Planning Wheel</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step4" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-6">
+                                <p>The Outcomes Planning Wheel is a structured four-question framework (with a critical fifth question) that guides the conversation from a solution-focused request to a business-outcomes-focused discussion. It is the primary diagnostic and alignment tool for D1.</p>
+                                <h4 class="font-bold text-white">The 4+1 Questions of the Outcomes Planning Wheel</h4>
+                                <p class="text-xs text-slate-400">These questions should be asked in sequence, using open-ended follow-ups. The science is in the structure; the art is in the follow-up questioning.</p>
+                                
+                                <div class="space-y-4">
+                                    <div class="bg-blue-950/30 p-4 rounded-xl border border-blue-900/30">
+                                        <h5 class="text-blue-300 font-bold mb-1">Question 1: What Business Needs Will Be Met?</h5>
+                                        <p class="text-xs text-slate-400 mb-2">Purpose: Shift focus from the training solution to the underlying business driver.</p>
+                                        <p class="mb-3">This question is the most important — and often the hardest. Many business leaders have not thought about training requests in terms of business outcomes. They may simply re-assert the need for training ('We need a programme on the order-entry system'). Your job is to gently but persistently reframe.</p>
+                                        <table class="w-full text-left text-xs border border-slate-700/50 rounded overflow-hidden">
+                                            <thead class="bg-slate-800/50"><tr><th class="p-2">Type of Response</th><th class="p-2">How to Probe Further</th></tr></thead>
+                                            <tbody class="divide-y divide-slate-700/50">
+                                                <tr><td class="p-2">Re-states the training need: 'We need a programme on X.'</td><td class="p-2 italic">"Can you help me understand the business driver behind your request? Assuming the training is successful, what will the benefit be to the organisation?"</td></tr>
+                                                <tr><td class="p-2">States the need too broadly: 'We need to increase sales.'</td><td class="p-2 italic">"You've been very clear about the need to increase sales. Can you say more about the specific areas that most need attention? Where is the process breaking down?"</td></tr>
+                                                <tr><td class="p-2">Cannot articulate a business need at all.</td><td class="p-2">Skip ahead to Question 2 (desired behaviours). Ask: 'Imagine you had a magic pill that caused all employees to perform optimally. What would that look like — and what would be the benefit to the business?'</td></tr>
+                                            </tbody>
+                                        </table>
+                                        <p class="mt-2 text-xs">Keep probing until you have a specific, articulable business need — for example: 'reduce time to proficiency for new sales hires by 25%' or 'reduce workplace incidents by 15% this year.'</p>
+                                    </div>
+
+                                    <div class="bg-blue-950/30 p-4 rounded-xl border border-blue-900/30">
+                                        <h5 class="text-blue-300 font-bold mb-1">Question 2: What Will Participants Do Better and Differently?</h5>
+                                        <p class="text-xs text-slate-400 mb-2">Purpose: Identify the specific behaviours and actions that, if changed, will produce the desired business results.</p>
+                                        <p class="mb-2">This reflects what Brinkerhoff (1987) called the 'fundamental logic of training': learning initiatives exist to help employees perform better by doing their jobs in new and more effective ways. Behaviour change is the mechanism by which training produces results.</p>
+                                        <p class="text-xs font-bold text-white">Key questions to elicit behavioural specifics:</p>
+                                        <ul class="list-disc pl-4 text-xs space-y-1 mb-3">
+                                            <li>'If the training is a success, and we were to observe participants doing their jobs afterward, what would we see them doing that is different and better?'</li>
+                                            <li>'What do the better performers do that lesser performers don't? If the goal is to have more people do what the top performers do, what would that look like?'</li>
+                                            <li>'What specific actions should we see MORE of? LESS of?'</li>
+                                        </ul>
+                                        <div class="bg-amber-900/20 border-l-2 border-amber-500 p-2 text-xs text-amber-200">
+                                            <strong class="flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> Important Note</strong>
+                                            One interview is not a complete performance analysis. You will need follow-up interviews, observation, and data analysis to fully understand the required performance. But start with the sponsor's perspective — they will ultimately judge whether the initiative was a success.
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-blue-950/30 p-4 rounded-xl border border-blue-900/30">
+                                        <h5 class="text-blue-300 font-bold mb-1">Question 3: Who or What Could Confirm These Changes?</h5>
+                                        <p class="text-xs text-slate-400 mb-2">Purpose: Begin the dialogue about measurement and validation — before the programme is designed.</p>
+                                        <p class="mb-2">The principle: success is defined by the customer (the sponsoring business unit), not by the training department. Engaging the sponsor in this discussion now ensures that your evaluation strategy will be credible to them later.</p>
+                                        <p class="text-xs italic mb-3">Opening brainstorm prompt: 'How can we be sure the initiative is producing the desired results? Who will notice the changes first? What will change or be observable?'</p>
+                                        
+                                        <p class="text-xs font-bold text-white mb-1">Table D1.1 — Major Categories of Post-Learning Outcomes</p>
+                                        <table class="w-full text-left text-xs border border-slate-700/50 rounded overflow-hidden mb-2">
+                                            <thead class="bg-slate-800/50"><tr><th class="p-2">Type of Outcome</th><th class="p-2">Potential Data Sources / Methods</th></tr></thead>
+                                            <tbody class="divide-y divide-slate-700/50">
+                                                <tr><td class="p-2 font-medium">Change in behaviour</td><td class="p-2">Customers, co-workers, direct reports, managers, trained observers — surveys, interviews, structured observation.</td></tr>
+                                                <tr><td class="p-2 font-medium">Improved opinion by key stakeholders</td><td class="p-2">Customers, direct reports, managers, others — satisfaction surveys, interviews, focus groups.</td></tr>
+                                                <tr><td class="p-2 font-medium">Improved business metrics</td><td class="p-2">Company IT system/reports, independent tracking agencies — data extraction or purchase.</td></tr>
+                                                <tr><td class="p-2 font-medium">Improved work product</td><td class="p-2">Samples of work (writing, plans, code, presentations) — expert review, comparison to standards/rubrics, observation.</td></tr>
+                                            </tbody>
+                                        </table>
+                                        <p class="text-xs">Focus the discussion on leading indicators — early, detectable signals that the initiative is working. You want to know quickly if something is off, not months later when it is too late to course-correct.</p>
+                                    </div>
+
+                                    <div class="bg-blue-950/30 p-4 rounded-xl border border-blue-900/30">
+                                        <h5 class="text-blue-300 font-bold mb-1">Question 4: What Are the Specific Criteria of Success?</h5>
+                                        <p class="text-xs text-slate-400 mb-2">Purpose: Agree on the exact conditions of satisfaction — the contract between L&D and the business — before any design work begins.</p>
+                                        <p class="mb-2 text-xs">Winnow down the possible outcomes from Question 3 to the critical few. Agree on what 'success' actually means in specific, measurable terms. Ask:</p>
+                                        <ul class="list-disc pl-4 text-xs space-y-1 mb-3">
+                                            <li>'What level of improvement would you consider a success vs. a disappointment?'</li>
+                                            <li>'What data would you find credible? Would self-reports suffice, or do you need independent assessment?'</li>
+                                            <li>'By when do you need to see these results?'</li>
+                                        </ul>
+                                        <div class="bg-blue-900/20 border-l-2 border-blue-500 p-2 text-xs text-blue-100 mb-2 italic">
+                                            <strong class="flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3 text-blue-400"></i> Conditions of Satisfaction (COS)</strong>
+                                            "What are your conditions of satisfaction? What is it that we are supposed to do differently after this, and by when? What is it that you want delivered by when?" (Richard Leider)<br><br>The COS becomes the deliverables section of the contract between L&D and the business. You cannot miss the mark if you defined the target together from the start.
+                                        </div>
+                                        <p class="text-[11px]">Do not blindly accept impossible targets — this guarantees failure. The criteria of satisfaction should be a give-and-take discussion. Having a specific agreed target allows L&D to: Optimise the design and transfer climate to hit the target; Build an appropriate evaluation plan (covered in D6); Demonstrate credibility and earn a seat at the table as a true business partner.</p>
+                                    </div>
+
+                                    <div class="bg-purple-900/20 p-4 rounded-xl border border-purple-500/30">
+                                        <h5 class="text-purple-300 font-bold mb-1">Question 5 (Critical Add-On): What Else Needs to Be in Place?</h5>
+                                        <p class="text-xs text-slate-400 mb-2">Purpose: Create co-ownership and educate the business leader about the shared responsibility for learning transfer.</p>
+                                        <p class="text-xs mb-2">This fifth question should only be asked after you have fully explored the first four. The timing matters: you have just given the manager the opportunity to define what they want from the initiative. Now surface the reality that whether employees apply what they learn depends as much on the post-training work environment as on the learning itself.</p>
+                                        <p class="text-xs italic text-slate-400 bg-black/20 p-2 border-l border-slate-700 mb-3">
+                                            Suggested language: 'I genuinely appreciate the time you've taken to clarify the business outcomes and behaviours needed. I have just one last question: What else will be required to ensure those behaviours and results? I'm thinking of things like reinforcement by supervisors, recognition for application, consequences for not adopting the new behaviours. We will make sure participants leave with confidence that they can do this. But whether they will use what they learn depends on their work environment. What do we need to do together to ensure the new skills are reinforced back on the job?'
+                                        </p>
+                                        
+                                        <p class="text-xs font-bold text-white mb-1">Table D1.2 — The 'What Else' Framework</p>
+                                        <table class="w-full text-left text-xs border border-purple-900/50 rounded overflow-hidden">
+                                            <thead class="bg-purple-900/30"><tr><th class="p-2">Category</th><th class="p-2">What to Discuss with the Sponsor</th></tr></thead>
+                                            <tbody class="divide-y divide-purple-900/30">
+                                                <tr><td class="p-2 font-medium">Feedback systems</td><td class="p-2">How will employees know whether they are applying skills correctly? Who provides feedback — manager, peers, customers?</td></tr>
+                                                <tr><td class="p-2 font-medium">Recognition</td><td class="p-2">How will effort and progress be acknowledged? Even simple acknowledgement by managers is a powerful motivator.</td></tr>
+                                                <tr><td class="p-2 font-medium">Incentives</td><td class="p-2">Do the incentive structures reward the behaviours taught in training? Watch for misalignment.</td></tr>
+                                                <tr><td class="p-2 font-medium">Performance management system</td><td class="p-2">Does the appraisal process, annual reviews, and rating forms align with what is being taught? If not, training becomes scrap.</td></tr>
+                                                <tr><td class="p-2 font-medium">Managerial practices</td><td class="p-2">Will supervisors actively model the behaviours taught? 'The training sticks only if it coincides with what top management is teaching every day.' (Mosel, 1957)</td></tr>
+                                                <tr><td class="p-2 font-medium">Consequences for non-use</td><td class="p-2">Are there consequences for not applying the learning? 'People respect what you inspect.'</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step5')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">5</span> Document and Confirm the Discussion</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step5" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>The discipline of written confirmation is what separates rigorous D1 from a casual chat. Immediately after the interview, write up a structured summary and send it to the sponsor.</p>
+                                
+                                <div class="bg-white text-slate-800 p-6 rounded-lg shadow-inner font-serif max-w-2xl mx-auto">
+                                    <div class="text-xs text-slate-400 uppercase tracking-widest mb-4 font-sans font-bold border-b pb-2">Exhibit D1.4 — Follow-Up Memo Template</div>
+                                    <p class="mb-4 text-sm font-bold border-b pb-2">Date: [Date]   |   Subject: Summary of Our Discussion</p>
+                                    <p class="mb-4">Dear [Name],</p>
+                                    <p class="mb-3">Thank you for taking the time to meet with me to discuss your training needs. I am writing to confirm my understanding of the business drivers and the criteria for success.</p>
+                                    <p class="mb-3">The underlying business need this programme is designed to address is: ___________</p>
+                                    <p class="mb-3">If the training is a success, the participants will do (more/less) of [BEHAVIOUR A] and [BEHAVIOUR B] in their work.</p>
+                                    <p class="mb-3">These changes will be evident to [WHO] and will be measured by [HOW/WHAT METRIC].</p>
+                                    <p class="mb-3">To ensure these behaviours occur on the job, the following steps need to be taken by managers: [ACTIONS]; and the following changes need to be made in the work environment: [ENVIRONMENTAL CHANGES].</p>
+                                    <p class="mb-4">The programme will be considered a success if: [SPECIFIC CONDITIONS OF SATISFACTION].</p>
+                                    <p class="mb-4">Please let me know if I have correctly summarised our discussion so that we can work together to maximise the return on this investment in learning.</p>
+                                    <p>Sincerely, [L&D Name]</p>
+                                </div>
+                                
+                                <p class="font-bold text-white pt-2">Why this memo matters (four purposes):</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Summarising your notes forces you to reflect and consolidates what you learned.</li>
+                                    <li>The document becomes a reference point as the planning process proceeds.</li>
+                                    <li>It acknowledges that you valued the leader's time and input.</li>
+                                    <li>Sharing your summary gives the sponsor an opportunity to correct misunderstandings — leading to a superior final solution.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step6')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">6</span> Translate Findings into Business Objectives (Not Learning Objectives)</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step6" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Once you have completed the Planning Wheel interview and written the confirmation memo, the next task is to formally articulate the Business Objectives for the initiative. These are distinct from learning objectives.</p>
+                                
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs border border-blue-900/30 rounded">
+                                        <thead class="bg-blue-900/20 text-blue-300">
+                                            <tr><th class="p-3 w-1/2">Business Objectives</th><th class="p-3 w-1/2">Learning Objectives</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-blue-900/20">
+                                            <tr><td class="p-3">State what will change in the organisation as a result of learning</td><td class="p-3">State what learners will be able to do at the end of instruction</td></tr>
+                                            <tr><td class="p-3">Written in business language (revenue, retention, cycle time, accidents)</td><td class="p-3">Written in instructional jargon (demonstrate, explain, apply, analyse)</td></tr>
+                                            <tr><td class="p-3">Communicate to management, sponsors, and participants</td><td class="p-3">Communicate only to instructional designers and facilitators</td></tr>
+                                            <tr><td class="p-3 italic">Answer: 'What is the expected benefit to the organisation?'</td><td class="p-3 italic">Answer: 'What will the learner know/do at the end of the course?'</td></tr>
+                                            <tr><td class="p-3 font-bold text-blue-300">Created FIRST — the foundation for all design decisions</td><td class="p-3">Created SECOND — only to support achievement of business goals</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <p class="font-bold text-white">Well-formed Business Objectives include two essential components:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>A clear statement of what will be achieved: e.g., 'increase employee retention by improving the quality of front-line manager feedback conversations.'</li>
+                                    <li>A performance standard with a timeframe: e.g., 'improve retention scores by 5 points on the next annual survey' or 'reduce time-to-proficiency for new technicians by 25% within 18 months.'</li>
+                                </ul>
+
+                                <div class="bg-amber-900/20 border-l-2 border-amber-500 p-3 text-xs text-amber-200">
+                                    <strong class="flex items-center gap-1 mb-1"><i data-lucide="zap" class="w-3 h-3"></i> Emerson Electric Best Practice</strong>
+                                    Terrence Donahue and his team at Emerson Electric included a section entitled 'Business Outcomes: How You Will Benefit' in EVERY course description. The result: overwhelmingly positive response from both managers and participants, and far greater management support for training.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step7')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">7</span> Build the Logic Map</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step7" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>A logic map (also called a logic model) makes the 'theory of change' explicit — it shows how the resources invested in a learning programme are expected to produce the outcomes the business desires. It is a visual thinking tool that aligns all stakeholders on the journey from inputs to results.</p>
+                                
+                                <p class="font-bold text-white text-xs uppercase tracking-widest mt-2">Generic Logic Map Structure</p>
+                                <div class="grid grid-cols-1 md:grid-cols-5 gap-2 text-center text-xs">
+                                    <div class="bg-slate-800 p-3 rounded border border-slate-700 flex flex-col justify-center">
+                                        <strong class="text-blue-400 mb-1">RESOURCES<br>(Inputs)</strong>
+                                        <span class="text-[10px]">Budget, staff time, subject matter expertise, technology, participant time away from work.</span>
+                                    </div>
+                                    <div class="bg-slate-800 p-3 rounded border border-slate-700 flex flex-col justify-center">
+                                        <strong class="text-blue-400 mb-1">ACTIVITIES</strong>
+                                        <span class="text-[10px]">Instructional design, facilitation, e-learning modules, action learning projects, coaching, performance support.</span>
+                                    </div>
+                                    <div class="bg-slate-800 p-3 rounded border border-slate-700 flex flex-col justify-center">
+                                        <strong class="text-blue-400 mb-1">OUTPUTS</strong>
+                                        <span class="text-[10px]">Number of people trained, number of coaching sessions, modules completed, certifications issued.</span>
+                                    </div>
+                                    <div class="bg-blue-900/40 p-3 rounded border border-blue-800/50 flex flex-col justify-center">
+                                        <strong class="text-emerald-400 mb-1">OUTCOMES<br>(Short-Term)</strong>
+                                        <span class="text-[10px]">Behaviour changes on the job — what participants now do differently and better.</span>
+                                    </div>
+                                    <div class="bg-blue-900/60 p-3 rounded border border-blue-500/50 flex flex-col justify-center">
+                                        <strong class="text-emerald-400 mb-1">OUTCOMES<br>(Long-Term)</strong>
+                                        <span class="text-[10px]">Business metrics — sales, quality, retention, cycle time, customer satisfaction, safety record.</span>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-xs bg-slate-800/50 p-2 rounded italic"><strong>Critical note:</strong> Although the map is drawn left-to-right (resources to outcomes), developing an effective intervention proceeds right-to-left — beginning with defining the desired outcomes and working backward to determine what activities and resources are needed to achieve them.</p>
+                                
+                                <p class="font-bold text-white pt-2">How to use the logic map:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Draft it after completing the Planning Wheel discussion — only the outcomes will be defined at this stage, but the destination will be clear.</li>
+                                    <li>Develop it collaboratively with key stakeholders so everyone is aligned on the journey, not just the destination.</li>
+                                    <li>Use it to guide both programme planning and the evaluation strategy (D6).</li>
+                                    <li>Return to it throughout the 6Ds process, enriching it as design and delivery decisions are made.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 8 -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('step8')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors">
+                            <span class="font-bold text-white flex items-center gap-3"><span class="w-6 h-6 rounded bg-blue-600/30 flex items-center justify-center text-blue-400 text-sm">8</span> Manage the Learning Portfolio Using the TP/A Grid</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 accordion-icon"></i>
+                        </button>
+                        <div id="step8" class="accordion-content bg-black/20 px-5 pb-5">
+                            <div class="pt-2 text-sm text-slate-300 space-y-4">
+                                <p>Not all learning initiatives have equal potential to contribute to organisational success. A key responsibility of L&D leaders executing D1 is to manage the portfolio of programmes strategically — maximising investment in high-value initiatives and eliminating low-value or ineffective ones.</p>
+                                <p class="font-bold text-white">The Training Potential/Actual (TP/A) Grid</p>
+                                <p class="text-xs text-slate-400 mb-2">Adapted from the Boston Consulting Group growth-share matrix, the TP/A Grid classifies programmes along two dimensions: strategic potential (contribution to business outcomes) and current effectiveness (how well the programme actually delivers).</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mb-4">
+                                    <div class="bg-emerald-900/20 border border-emerald-500/30 p-4 rounded-xl">
+                                        <strong class="text-emerald-400 flex items-center gap-1 mb-1">⭐ STARS</strong>
+                                        <div class="text-xs text-emerald-200 mb-2 font-bold">High Potential + High Effectiveness</div>
+                                        <p class="text-xs">Highly effective programmes in areas of key strategic importance (e.g., leadership development, new product launches, market expansion). Give these the best talent, creativity, and highest investment levels.</p>
+                                    </div>
+                                    <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-xl">
+                                        <strong class="text-blue-400 flex items-center gap-1 mb-1">❓ QUESTION MARKS</strong>
+                                        <div class="text-xs text-blue-200 mb-2 font-bold">High Potential + Lower Effectiveness</div>
+                                        <p class="text-xs">Programmes that should be contributing more than they are. Diagnose whether the issue is overstatement of potential, misdiagnosis of the problem, poor design, or lack of transfer support. Fix or cut.</p>
+                                    </div>
+                                    <div class="bg-cyan-900/20 border border-cyan-500/30 p-4 rounded-xl">
+                                        <strong class="text-cyan-400 flex items-center gap-1 mb-1">🐄 CASH COWS</strong>
+                                        <div class="text-xs text-cyan-200 mb-2 font-bold">High Effectiveness + Lower Strategic Priority</div>
+                                        <p class="text-xs">Very effective programmes that are essential but not glamorous (e.g., safety training, onboarding, compliance). Do not starve them, but do not overfeed them. Keep them efficient.</p>
+                                    </div>
+                                    <div class="bg-red-900/20 border border-red-500/30 p-4 rounded-xl">
+                                        <strong class="text-red-400 flex items-center gap-1 mb-1">🐕 DOGS</strong>
+                                        <div class="text-xs text-red-200 mb-2 font-bold">Low Potential + Low Effectiveness</div>
+                                        <p class="text-xs">Programmes that are not working or no longer relevant. They sap resources, energy, and morale. Discontinue them and redeploy resources to higher-value initiatives. Choosing what NOT to do is just as important as choosing what to do (Porter, 1996).</p>
+                                    </div>
+                                </div>
+                                
+                                <p class="font-bold text-white">Portfolio management process:</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs">
+                                    <li>Conduct a quarterly or annual prioritisation review that includes both business leaders and L&D professionals.</li>
+                                    <li>Consider establishing a Learning Advisory Board to provide ongoing business input into portfolio decisions.</li>
+                                    <li>L&D professionals should come forward with a point of view — not just react to business requests — recommending which programmes to eliminate and which to invest in.</li>
+                                    <li>Prioritisation must be based on expected business contribution — not reaction ratings, learning objectives, or the latest instruction fad.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 4 -->
+            <div id="tab-sec4" class="nav-content fade-in space-y-6">
+                <header class="border-b border-blue-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="layers" class="w-8 h-8 text-blue-400"></i> 4. Key Frameworks, Models and Tests
+                    </h2>
+                    <p class="text-blue-300/70 mt-2 text-sm">Click any card to flip and explore the framework details without the clutter.</p>
+                </header>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 4.1 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="target" class="w-12 h-12 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.1 Sinek's Golden Circle</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Start with WHY</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(59,130,246,0.15)] hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.1 Sinek's Golden Circle</h3>
+                                <p class="text-[11px] text-slate-300 mb-3 leading-relaxed">Popularised by Simon Sinek's widely-viewed TED talk 'How Great Leaders Inspire Action,' the Golden Circle places WHY at the centre of strategy. Great leaders and great companies start with WHY — giving people a reason to take action — then move outward to WHAT and HOW.</p>
+                                <ul class="text-[11px] text-slate-400 space-y-1.5 mb-3 bg-black/30 p-3 rounded-lg border border-white/5">
+                                    <li><strong class="text-blue-300">WHY</strong> = The business outcome the learning will help achieve.</li>
+                                    <li><strong class="text-blue-300">WHAT</strong> = The specific behaviours participants must demonstrate on the job.</li>
+                                    <li><strong class="text-blue-300">HOW</strong> = The instructional methods, delivery mechanisms, and transfer support.</li>
+                                </ul>
+                                <p class="text-[10px] italic text-blue-200/80 border-l-2 border-blue-500/50 pl-3">"If we want to inspire people to learn and apply what they learn, we must start with why — and in organisations, that means defining the business outcomes first." — Jefferson, Pollock & Wick, 2015</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.2 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="briefcase" class="w-12 h-12 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.2 Gilbert's Worthy Performance Model</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Value Exceeds Cost</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(16,185,129,0.15)] hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.2 Gilbert's Worthy Performance Model</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed mb-3">Thomas Gilbert distinguished between mere activity (behaviour) and performance. Performance is 'worthy' when the value of the accomplishment exceeds the cost of the behaviours required to achieve it. This frames training as a business investment, not a welfare activity.</p>
+                                <p class="text-xs text-slate-300 leading-relaxed bg-black/30 p-3 rounded-lg border border-white/5">Performance is influenced by three levels — the worker, the work (processes and systems), and the workplace (policies and culture). Training only directly affects the worker level. Getting D1 right means identifying when worker-level capability is genuinely the constraint — and when it is not.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.3 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="pie-chart" class="w-12 h-12 text-purple-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.3 Outcomes Planning Wheel</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">The 4+1 Questions</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-purple-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(168,85,247,0.15)] hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-3 border-b border-purple-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.3 Outcomes Planning Wheel (The 4+1 Questions)</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">Described in detail in Section 3, Step 4 above. The Planning Wheel is a structured consultation framework to surface the real business need behind any training request. Its four core questions cover:</p>
+                                <ul class="text-[11px] text-slate-300 list-disc pl-4 mb-3 space-y-1">
+                                    <li>Business needs that will be met.</li>
+                                    <li>Behaviours participants will change.</li>
+                                    <li>Who or what can confirm those changes.</li>
+                                    <li>Specific criteria of success.</li>
+                                </ul>
+                                <p class="text-[11px] text-slate-300 leading-relaxed bg-black/30 p-2 rounded-lg border border-white/5">The fifth question — 'What else needs to be in place?' — creates co-ownership and educates business leaders about the shared responsibility for transfer.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.4 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="calculator" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.4 The Learning × Transfer = Results Equation</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">The Core Equation</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(245,158,11,0.15)] hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.4 Learning × Transfer = Results</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed mb-3">This deceptively simple formula makes explicit what business leaders already know intuitively: learning that is not transferred produces zero results, regardless of its quality.</p>
+                                <p class="text-[11px] text-slate-400 mb-2 uppercase tracking-widest font-bold">Three implications for D1:</p>
+                                <ul class="text-[11px] text-slate-300 space-y-2 bg-black/30 p-3 rounded-lg border border-white/5">
+                                    <li class="flex items-start gap-2"><i data-lucide="arrow-right" class="w-3 h-3 text-amber-400 shrink-0 mt-0.5"></i> Define the expected transfer as part of the business objectives — what should participants be doing differently on the job within 30/60/90 days?</li>
+                                    <li class="flex items-start gap-2"><i data-lucide="arrow-right" class="w-3 h-3 text-amber-400 shrink-0 mt-0.5"></i> Surface the transfer conditions in the Planning Wheel conversation (Question 5).</li>
+                                    <li class="flex items-start gap-2"><i data-lucide="arrow-right" class="w-3 h-3 text-amber-400 shrink-0 mt-0.5"></i> Build the business case for post-training support into the original programme design.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.5 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="grid-3x3" class="w-12 h-12 text-cyan-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.5 The TP/A Grid</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Portfolio Management</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-cyan-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(34,211,238,0.15)] hide-scrollbar">
+                                <h3 class="text-cyan-300 font-bold mb-3 border-b border-cyan-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.5 The TP/A Grid</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">A direct adaptation of the BCG growth-share matrix for L&D portfolio management. Classifies programmes on two axes:</p>
+                                <ul class="text-[11px] text-slate-300 space-y-2 mb-3 bg-black/30 p-3 rounded-lg border border-white/5">
+                                    <li><strong class="text-cyan-300">Strategic potential:</strong> how important is this programme to achieving the organisation's current business priorities?</li>
+                                    <li><strong class="text-cyan-300">Current effectiveness:</strong> how well is this programme actually delivering the results it was designed to produce?</li>
+                                </ul>
+                                <p class="text-[11px] text-slate-300">Programmes are classified as Stars, Cash Cows, Question Marks, or Dogs. Drives strategic investment and divestment decisions.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.6 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="map" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.6 The Logic Map</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Theory of Change</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(244,63,94,0.15)] hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-3 border-b border-rose-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.6 The Logic Map</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed mb-3">A cause-and-effect map that illustrates the 'theory of change' behind a learning initiative — how resources and activities are expected to produce outputs, which in turn produce outcomes. Widely used in programme evaluation and endorsed by Frechtling (2007) and Parskey (2014) for corporate learning.</p>
+                                <div class="bg-black/30 p-3 rounded-lg border border-white/5">
+                                    <strong class="text-[11px] text-rose-300 block mb-1">Key rule:</strong>
+                                    <p class="text-[11px] text-slate-300">Design and develop the map right-to-left (outcomes first), even though you read it left-to-right (resources to outcomes). Always begin with what the business wants to achieve.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.7 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="clipboard-check" class="w-12 h-12 text-lime-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.7 The 6Ds Application Scorecard</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Diagnostic Tool</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-lime-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(132,204,22,0.15)] hide-scrollbar">
+                                <h3 class="text-lime-300 font-bold mb-3 border-b border-lime-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.7 The 6Ds Application Scorecard (Exhibit I.2)</h3>
+                                <p class="text-[11px] text-slate-300 mb-3">A rapid diagnostic tool for assessing any learning initiative against all six disciplines. Relevant D1 items (scored 0–4) are:</p>
+                                <div class="space-y-3">
+                                    <div class="bg-black/30 p-3 rounded-lg border border-white/5">
+                                        <p class="text-[10px] text-slate-400 font-bold mb-1 border-b border-slate-700/50 pb-1">1. Business needs are well understood; anticipated on-the-job results are clearly defined and measurable.</p>
+                                        <p class="text-[10px] text-lime-200/80"><span class="font-bold text-lime-400">Score 4:</span> The business need is documented, specific, and tied to a strategic priority. On-the-job results are written as measurable performance standards.</p>
+                                    </div>
+                                    <div class="bg-black/30 p-3 rounded-lg border border-white/5">
+                                        <p class="text-[10px] text-slate-400 font-bold mb-1 border-b border-slate-700/50 pb-1">2. Course objectives are communicated to participants and managers in terms of expected business impact.</p>
+                                        <p class="text-[10px] text-lime-200/80"><span class="font-bold text-lime-400">Score 4:</span> Every communication to managers and participants leads with the business case, not the curriculum content.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.8 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="git-commit" class="w-12 h-12 text-orange-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.8 Brinkerhoff's Fundamental Logic</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Behavior = Mechanism</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(249,115,22,0.15)] hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-3 border-b border-orange-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.8 Brinkerhoff's Fundamental Logic of Training</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3">Robert Brinkerhoff (1987) articulated the underlying logic that justifies any training investment: the purpose of learning is to help employees perform better — to do their jobs in new and more effective ways.</p>
+                                <div class="bg-black/30 p-3 rounded-lg border border-white/5 mb-3">
+                                    <p class="text-[11px] text-orange-200/90 font-medium">Behaviour change is the mechanism; business results are the outcome.</p>
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">This framework reinforces Question 2 of the Planning Wheel and keeps the design process anchored to on-the-job performance rather than content mastery.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4.9 -->
+                    <div class="perspective h-[340px] cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border border-blue-900/40 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                <i data-lucide="flag" class="w-12 h-12 text-teal-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">4.9 Covey's 'Begin with the End'</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Align with Vision</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-teal-500/50 bg-blue-950/95 p-5 overflow-y-auto shadow-[0_0_25px_rgba(20,184,166,0.15)] hide-scrollbar">
+                                <h3 class="text-teal-300 font-bold mb-3 border-b border-teal-900/50 pb-2 text-sm sticky top-0 bg-blue-950/95 z-10">4.9 Covey's 'Begin with the End in Mind'</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed mb-3">Stephen Covey's second habit from The 7 Habits of Highly Effective People is the guiding principle for D1.</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed mb-3 bg-black/30 p-3 rounded-lg border border-white/5">Value for corporate learning is defined by whether it helps the organisation achieve its vision and mission.</p>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Starting with the end in mind — the specific, measurable business outcome — ensures that everything that follows (design, delivery, transfer, support, measurement) is purposefully directed toward that destination.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 5 -->
+            <div id="tab-sec5" class="nav-content fade-in space-y-6">
+                <header class="border-b border-blue-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-8 h-8 text-blue-400"></i> 5. D1 Checklist (Exhibit D1.5)
+                    </h2>
+                    <p class="text-slate-400 mt-2">For Every Learning Initiative. Use this checklist before any programme proceeds to design. Every item should be confirmed before moving forward.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- Overall Level -->
+                    <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden">
+                        <div class="bg-blue-900/20 px-5 py-3 border-b border-blue-900/40 font-bold text-white flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-blue-400"></i> Overall Programme Level
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <!-- JS will inject checklist items here -->
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">The proposed initiative addresses a performance issue related to lack of knowledge or skill.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c1" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c1" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c1" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Non-training solutions have been explored or tried and rejected.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c2" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c2" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c2" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">A needs analysis has identified the specific knowledge and skills that must be mastered to improve performance.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c3" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c3" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c3" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Environmental factors that will affect successful implementation (accountability, consequences, coaching) have been identified and discussed.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c4" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c4" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c4" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">A high-level logic map has been drafted to illustrate the proposed relationship between learning activities and expected outcomes.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c5" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c5" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c5" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Management understands the impact of the transfer climate on the success or failure of learning initiatives.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c6" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c6" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c6" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Management accepts its responsibility and role in creating a positive environment for learning transfer.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c7" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c7" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c7" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">The 'conditions of satisfaction' of the sponsor(s) have been spelled out in writing.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c8" class="accent-blue-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c8" class="accent-blue-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="c8" class="accent-blue-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Objective Level -->
+                    <div class="glass-card rounded-xl border border-purple-900/40 overflow-hidden">
+                        <div class="bg-purple-900/20 px-5 py-3 border-b border-purple-900/40 font-bold text-white flex items-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4 text-purple-400"></i> Each Programme Objective Level
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Be clearly linked to a high-priority, high-value business need or opportunity.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o1" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o1" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o1" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">State the actual performance that will be achieved (as opposed to knowledge, ability, or capability alone).</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o2" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o2" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o2" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Specify the performance standard that will be met and by when.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o3" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o3" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o3" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Use business terms, concepts, and language (not instructional jargon).</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o4" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o4" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o4" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <span class="text-sm text-slate-300 flex-1 pr-4">Clearly indicate how success could be measured.</span>
+                                <div class="flex gap-2 text-[10px] shrink-0 font-medium">
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o5" class="accent-purple-500"> Not Started</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o5" class="accent-purple-500"> In Progress</label>
+                                    <label class="flex items-center gap-1 cursor-pointer hover:text-white transition"><input type="radio" name="o5" class="accent-purple-500"> Complete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6 -->
+            <div id="tab-sec6" class="nav-content fade-in space-y-8">
+                <header class="border-b border-blue-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-blue-400"></i> 6. Recommendations for Implementation
+                    </h2>
+                    <p class="text-blue-300/70 mt-2 text-sm">Scroll horizontally and click to flip the flashcards for detailed, actionable steps.</p>
+                </header>
+
+                <!-- Track 1: L&D Leaders -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                            <i data-lucide="user-check" class="w-5 h-5 text-blue-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">For L&D Leaders</h3>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Institutionalise D1 as standard practice</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex overflow-x-auto snap-x hide-scrollbar gap-4 pb-6 px-2 -mx-2">
+                        
+                        <!-- L&D 1 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <!-- Front -->
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">1</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Business Alignment</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Understand the business plan</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <!-- Back -->
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="book-open" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Read and understand the business plan for every unit you support. Be proactive in identifying where learning can contribute — do not wait to be asked.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 2 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">2</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Require Sponsorship</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">No Sponsor = No Programme</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="shield-alert" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Establish a firm policy: no programme will be designed or delivered without a sound, explicit business rationale and an executive-level sponsor.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 3 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">3</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Question Everything</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Always ask: "Why?"</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="help-circle" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Always ask: 'Why? What is the expected benefit to the company?' For every request, without exception.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 4 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">4</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Structured Consultation</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Use the Planning Wheel</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="pie-chart" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Use the Outcomes Planning Wheel to structure every conversation with a business leader about a proposed initiative — large or small.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 5 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">5</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Shared Responsibility</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Ask: "What Else?"</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="users" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Always ask the fifth question: 'What else needs to be in place?' to surface the transfer conditions and create co-ownership.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 6 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">6</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Portfolio Audit</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Review all programmes</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="clipboard-list" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Review all programmes for which you are responsible. Ensure each has a business objective credibly linked to a business imperative. Retire or fix any that do not.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 7 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">7</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Strategic Management</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Use TP/A Grid annually</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="grid-3x3" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Use the TP/A Grid at least annually to manage your portfolio strategically. Propose redistribution of resources to maximise value.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 8 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">8</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Speak Business</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Communicate Outcomes</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="message-square" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Always communicate programme descriptions in terms of Business Outcomes, not learning objectives. Follow the Emerson Electric model.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 9 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">9</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Continuous Learning</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Build business acumen</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="trending-up" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Build your business acumen continuously. Speak the language of the business — not HR or L&D jargon.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- L&D 10 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center hover:bg-blue-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-blue-900/40 flex items-center justify-center text-blue-300 font-black text-xl mb-4 border border-blue-500/30">10</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Consult First</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Never just "offer" a program</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+                                    <i data-lucide="handshake" class="w-6 h-6 text-blue-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Never simply offer a programme because you were asked to. Consult first.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Track 2: Line Leaders -->
+                <div class="mt-4">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                            <i data-lucide="building" class="w-5 h-5 text-emerald-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">For Line Leaders / Sponsors</h3>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Guidelines for commissioning initiatives</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex overflow-x-auto snap-x hide-scrollbar gap-4 pb-6 px-2 -mx-2">
+                        
+                        <!-- Line Leader 1 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">1</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Focus on Results</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Tell L&D what you want</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="target" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Tell your L&D professionals the results you want — not the solution. It is their job to propose the best intervention.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 2 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">2</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Assess Alignment</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Review your portfolio</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="layers" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-[13px] text-slate-200 leading-relaxed font-medium">Review the portfolio of learning and development initiatives in your business unit. Ask: Are they aligned with the most pressing business needs? Are critical needs going unaddressed? Is budget being wasted on low-value programmes?</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 3 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">3</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Confirm Training Fit</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Identify business need</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="search-check" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Identify a business need that requires learning to address. Confirm training is part of the appropriate solution.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 4 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">4</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Define Behaviors</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Work through Planning Wheel</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="activity" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Work through the Outcomes Planning Wheel with your L&D partners. Be specific about the behaviours you need to see change.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 5 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">5</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Set Success Criteria</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Agree upfront</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="check-square" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Agree on the 'conditions of satisfaction' upfront — what specific results will make this initiative a success in your eyes.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 6 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">6</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Active Reinforcement</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Accept responsibility in transfer</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="refresh-cw" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Accept your responsibility in the transfer environment: reinforce, recognise, and hold accountable the behaviours taught in training.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Leader 7 -->
+                        <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                            <div class="transform-3d w-full h-full relative">
+                                <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center hover:bg-emerald-900/20 transition-colors shadow-lg">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-emerald-300 font-black text-xl mb-4 border border-emerald-500/30">7</div>
+                                    <h4 class="text-white font-bold text-lg leading-tight mb-2">Evaluate Plan</h4>
+                                    <p class="text-slate-400 text-[11px] uppercase tracking-widest">Ask for a plan</p>
+                                    <div class="mt-auto pt-4 text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Click to read</div>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-blue-950/95 p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(16,185,129,0.15)]">
+                                    <i data-lucide="bar-chart-2" class="w-6 h-6 text-emerald-400 mb-4 opacity-50"></i>
+                                    <p class="text-sm text-slate-200 leading-relaxed font-medium">Ask L&D to propose a plan for achieving results. Review it using the 6Ds Scorecard.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 7 -->
+            <div id="tab-sec7" class="nav-content fade-in space-y-6">
+                <header class="border-b border-blue-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="zap" class="w-8 h-8 text-blue-400"></i> 7. Quick Reference
+                    </h2>
+                </header>
+
+                <div class="glass-card rounded-xl border border-blue-900/40 overflow-hidden mb-8">
+                    <div class="bg-blue-900/20 px-5 py-3 border-b border-blue-900/40 font-bold text-white">
+                        Common Mistakes and How to Avoid Them
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs md:text-sm">
+                            <thead class="bg-black/20 text-blue-300 border-b border-blue-900/30">
+                                <tr><th class="p-4 w-1/2">Common Mistake</th><th class="p-4 w-1/2">The Right Approach</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-blue-900/20 text-slate-300">
+                                <tr><td class="p-4">Jumping straight to design without a business conversation.</td><td class="p-4 text-emerald-400">Always complete the Planning Wheel discussion first. No exceptions.</td></tr>
+                                <tr><td class="p-4">Accepting 'we need a training programme' as a sufficient brief.</td><td class="p-4 text-emerald-400">Probe for the underlying business need. Training is a solution, not a need.</td></tr>
+                                <tr><td class="p-4">Using learning objectives to communicate with managers and participants.</td><td class="p-4 text-emerald-400">Translate learning objectives into business outcomes for all external communications.</td></tr>
+                                <tr><td class="p-4">Treating the end of the training event as the finish line.</td><td class="p-4 text-emerald-400">The real finish line is demonstrated improvement in on-the-job performance.</td></tr>
+                                <tr><td class="p-4">Designing programmes without discussing transfer conditions.</td><td class="p-4 text-emerald-400">Use Question 5 of the Planning Wheel to surface what else must be in place.</td></tr>
+                                <tr><td class="p-4">Failing to document the conditions of satisfaction.</td><td class="p-4 text-emerald-400">Always send the follow-up memo and confirm the CoS before design begins.</td></tr>
+                                <tr><td class="p-4">Measuring activity (people trained, hours delivered) instead of results.</td><td class="p-4 text-emerald-400">Measure the outcomes defined in the business objectives. Activity metrics alone are not credible to business leaders.</td></tr>
+                                <tr><td class="p-4">Managing the portfolio reactively — taking all requests.</td><td class="p-4 text-emerald-400">Use the TP/A Grid to proactively eliminate low-value programmes and concentrate resources on high-impact initiatives.</td></tr>
+                                <tr><td class="p-4">Staying in L&D language rather than business language.</td><td class="p-4 text-emerald-400">Learn the business. Speak in terms of revenue, retention, cycle time, customer satisfaction — the concerns that keep leaders up at night.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 md:p-8 rounded-2xl border-l-4 border-l-amber-500 box-glow relative overflow-hidden mb-8">
+                    <div class="absolute -right-4 -top-4 opacity-10"><i data-lucide="zap" class="w-32 h-32 text-amber-500"></i></div>
+                    <h3 class="text-amber-400 font-black uppercase tracking-widest text-sm mb-4 relative z-10 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4"></i> The Hardest Part</h3>
+                    <p class="text-white text-base leading-relaxed relative z-10 italic">
+                        "The most common objection to stating explicit business outcomes is: 'How can we promise results when we only control the training environment?' The answer: every other function in the business has to promise and deliver results from processes they do not entirely control. L&D must do the same. Committing to targets, measuring against them, and continuously improving is what earns L&D a seat at the table as a legitimate business partner."
+                    </p>
+                </div>
+
+                <div class="text-center p-8 md:p-12 border border-blue-500/30 rounded-[2rem] bg-gradient-to-b from-blue-900/20 to-black/40 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
+                    <h3 class="text-blue-400 uppercase tracking-widest font-black text-xs md:text-sm mb-6 blue-glow">D1 in One Paragraph</h3>
+                    <p class="text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl mx-auto font-medium">
+                        "The first, crucial, and frequently underdeveloped discipline in breakthrough learning is to define the desired outcomes in business terms before embarking on any programme design. Successful learning organisations focus on performance, always start with why, and define the rationale for every initiative in terms of the business benefits to be delivered — not just the learning objectives to be achieved. They prioritise their efforts on initiatives with the greatest impact and probability of success, agree on the criteria for success in advance with sponsors, and manage their portfolios strategically. Defining business outcomes is the keystone of any learning initiative. When L&D professionals do not make the effort to articulate expected business outcomes, they put the success of the initiative — and perhaps the organisation itself — at risk."
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Tab switching logic
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.nav-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            if(target) {
+                // Force reflow for animation
+                void target.offsetWidth; 
+                target.classList.add('active');
+            }
+            
+            const btn = document.getElementById(`btn-${tabId}`);
+            if(btn) btn.classList.add('active');
+
+            // Scroll to top of main on mobile/smaller screens when switching
+            if (window.innerWidth < 768) {
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Accordion logic
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                content.style.maxHeight = null;
+            } else {
+                // Optional: close others in the same group
+                // document.querySelectorAll('.accordion-content').forEach(el => {
+                //    el.classList.remove('expanded');
+                //    el.style.maxHeight = null;
+                // });
+                
+                content.classList.add('expanded');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

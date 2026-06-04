@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D4: Drive Learning Transfer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Premium Emerald/Dark Theme */
+        body {
+            background-color: #022c22; /* emerald-950 */
+            color: #d1fae5; /* emerald-100 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #022c22; }
+        ::-webkit-scrollbar-thumb { background: #047857; border-radius: 10px; } /* emerald-600 */
+        ::-webkit-scrollbar-thumb:hover { background: #059669; } /* emerald-500 */
+
+        /* Animations & Glows */
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .emerald-glow { text-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+        .box-glow { box-shadow: 0 0 30px rgba(16, 185, 129, 0.15), inset 0 0 20px rgba(16, 185, 129, 0.05); }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(6, 78, 59, 0.6); /* emerald-900 */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(52, 211, 153, 0.2); /* emerald-400 */
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(52, 211, 153, 0.4);
+        }
+
+        /* Navigation */
+        .nav-content { display: none; }
+        .nav-content.active { display: block; }
+        
+        .nav-btn {
+            position: relative;
+            overflow: hidden;
+            border-left: 3px solid transparent;
+        }
+        .nav-btn::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, transparent 100%);
+            transform: translateX(-100%); transition: transform 0.4s ease; z-index: -1;
+        }
+        .nav-btn:hover::before { transform: translateX(0); }
+        .nav-btn.active {
+            color: #6ee7b7; /* emerald-300 */
+            border-left-color: #10b981; /* emerald-500 */
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        /* Accordions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease-out;
+            opacity: 0;
+        }
+        .accordion-content.expanded { opacity: 1; }
+        .accordion-icon { transition: transform 0.3s ease; }
+        .expanded .accordion-icon { transform: rotate(180deg); }
+
+        /* Background Pattern */
+        .bg-mesh {
+            background-image: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(5, 150, 105, 0.1) 0px, transparent 50%);
+        }
+
+        /* Flashcard & Horizontal Scroll Design Principles */
+        .perspective { perspective: 1500px; }
+        .transform-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card.flipped .transform-3d { transform: rotateY(180deg); }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Snap scrolling for horizontal containers */
+        .snap-x-mandatory {
+            scroll-snap-type: x mandatory;
+        }
+        .snap-center {
+            scroll-snap-align: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-mesh relative overflow-hidden">
+
+    <!-- Atmospheric Accents -->
+    <div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-emerald-900/20 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-teal-900/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-80 bg-[#022c22]/80 backdrop-blur-2xl border-r border-emerald-900/50 flex flex-col sticky top-0 md:h-screen shrink-0 z-20 shadow-2xl">
+        <div class="p-6 border-b border-emerald-900/50">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-4 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                <i data-lucide="book-open" class="w-3 h-3"></i> 6Ds IMPLEMENTATION GUIDE
+            </div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight leading-none mb-2 emerald-glow">
+                D4: Drive Learning Transfer
+            </h1>
+            <p class="text-[11px] text-emerald-200/60 font-medium leading-relaxed mb-1">A Complete Implementation Guide for L&D Standardisation</p>
+            <p class="text-[9px] text-emerald-600/80 uppercase tracking-widest font-bold">Based on The 6Ds Framework</p>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto flex flex-col gap-1.5" id="nav-container">
+            <button onclick="switchMainTab('intro')" id="btn-intro" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="home" class="w-4 h-4"></i> Overview & Crisis
+            </button>
+            <button onclick="switchMainTab('sec1')" id="btn-sec1" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="git-merge" class="w-4 h-4"></i> Understanding Root Causes
+            </button>
+            <button onclick="switchMainTab('sec2')" id="btn-sec2" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="list-ordered" class="w-4 h-4"></i> Implementation (8 Steps)
+            </button>
+            <button onclick="switchMainTab('sec3')" id="btn-sec3" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="layers" class="w-4 h-4"></i> Key Frameworks (Flashcards)
+            </button>
+            <button onclick="switchMainTab('sec4')" id="btn-sec4" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i> Official Checklist
+            </button>
+            <button onclick="switchMainTab('sec5')" id="btn-sec5" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="users" class="w-4 h-4"></i> Recommendations (Flashcards)
+            </button>
+            <button onclick="switchMainTab('sec6')" id="btn-sec6" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl text-emerald-100/70 hover:text-white transition-all font-medium text-sm">
+                <i data-lucide="zap" class="w-4 h-4"></i> Core Principles Summary
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 lg:p-12 h-full md:h-screen overflow-y-auto relative z-10 scroll-smooth">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- INTRO TAB -->
+            <div id="tab-intro" class="nav-content active fade-in space-y-8">
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden box-glow border-t-2 border-t-emerald-400">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-2xl rounded-full"></div>
+                    <i data-lucide="quote" class="absolute top-8 right-8 w-12 h-12 text-emerald-500/20"></i>
+                    
+                    <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-widest mb-4">Why D4 Is the Most Critical Discipline</h2>
+                    <p class="text-xl text-white leading-relaxed mb-6">
+                        In any learning programme, the transfer of skills and knowledge to the job — not the quality of the training itself — is the ultimate measure of success. The book makes this clear with a single powerful equation:
+                    </p>
+                    
+                    <div class="bg-black/40 border border-emerald-500/30 p-6 rounded-2xl text-center mb-6 shadow-inner">
+                        <p class="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-teal-400 tracking-tight">
+                            Learning × Transfer = Results
+                        </p>
+                    </div>
+
+                    <p class="text-sm text-emerald-100/80 mb-3 font-semibold uppercase tracking-wider">Two non-negotiable implications:</p>
+                    <ul class="space-y-2 text-sm text-slate-300 pl-4 border-l-2 border-emerald-800">
+                        <li><strong class="text-white">High-quality learning is essential</strong> — employees cannot transfer what they have not learned.</li>
+                        <li><strong class="text-white">Great learning alone is not enough</strong> — if Transfer = 0, then Results = 0, regardless of how excellent the training was.</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-rose-950/20 border border-rose-900/50 p-6 rounded-3xl shadow-lg relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform duration-700"><i data-lucide="alert-triangle" class="w-32 h-32 text-rose-500"></i></div>
+                        <h3 class="text-rose-400 font-black uppercase tracking-widest text-sm mb-4 flex items-center gap-2 border-b border-rose-900/50 pb-2"><i data-lucide="bar-chart-2" class="w-4 h-4"></i> The Transfer Crisis</h3>
+                        <ul class="space-y-3 text-sm text-slate-300 relative z-10">
+                            <li class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i> Most L&D organisations have NO data on their transfer rates.</li>
+                            <li class="flex items-start gap-2"><i data-lucide="help-circle" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i> When asked to estimate, learning professionals typically guess 10-20% — and admit they are guessing.</li>
+                            <li class="flex items-start gap-2"><i data-lucide="trending-down" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i> Published studies show most programmes achieve transfer rates of only 15-40%.</li>
+                            <li class="flex items-start gap-2"><i data-lucide="trash-2" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i> This means more than half of every training investment is learning scrap.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-emerald-950/20 border border-emerald-900/50 p-6 rounded-3xl shadow-lg relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform duration-700"><i data-lucide="trending-up" class="w-32 h-32 text-emerald-500"></i></div>
+                        <h3 class="text-emerald-400 font-black uppercase tracking-widest text-sm mb-4 flex items-center gap-2 border-b border-emerald-900/50 pb-2"><i data-lucide="zap" class="w-4 h-4"></i> The Opportunity</h3>
+                        <ul class="space-y-3 text-sm text-slate-300 relative z-10">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Pfizer found that adding specific transfer support increased ROI on a leadership programme by more than 40%.</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Structured post-training coaching has produced up to 3x greater performance uptick (Weber study).</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i> Targeted design for transfer, learner readiness, and organisational alignment can increase transfer by up to 70% (Leimbach and Emde).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-black/30 border-l-4 border-amber-500 p-5 rounded-r-xl">
+                    <p class="text-slate-300 text-sm leading-relaxed mb-3">Business leaders define success as improved performance. Learning professionals often define it as quality of the training. This misalignment is the D4 problem: training can be rated excellent while producing zero business impact if learning transfer is neglected.</p>
+                    <p class="text-amber-300/90 font-medium italic">"The operation was a success even though the patient died." — The authors' analogy for calling a training successful when performance did not change.</p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: Root Causes -->
+            <div id="tab-sec1" class="nav-content fade-in space-y-8">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="git-merge" class="w-8 h-8 text-emerald-400"></i> Understanding Root Causes
+                    </h2>
+                    <p class="text-emerald-200/70 mt-2 text-sm">Before you can fix learning transfer, you must understand why it fails. The book identifies three deeply interconnected root causes that form a self-reinforcing vicious cycle:</p>
+                </header>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row gap-6 items-start md:items-center">
+                        <div class="w-16 h-16 shrink-0 bg-slate-900 rounded-full flex items-center justify-center border border-slate-700 shadow-inner">
+                            <span class="text-2xl font-black text-slate-500">1</span>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg mb-2">No one seems to care</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">Transfer failure is not seen as a management problem. It is a hidden cost — invisible, unlike a product recall or industrial accident. Until senior leaders are made aware and dissatisfied with the waste, they will not prioritise fixing it.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row gap-6 items-start md:items-center">
+                        <div class="w-16 h-16 shrink-0 bg-slate-900 rounded-full flex items-center justify-center border border-slate-700 shadow-inner">
+                            <span class="text-2xl font-black text-slate-500">2</span>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg mb-2">No one tracks it</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">You cannot improve what you do not measure. L&D typically tracks activity (number of completions, satisfaction scores) rather than actual performance outcomes. Without a transfer metric, there is no accountability.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row gap-6 items-start md:items-center">
+                        <div class="w-16 h-16 shrink-0 bg-slate-900 rounded-full flex items-center justify-center border border-slate-700 shadow-inner">
+                            <span class="text-2xl font-black text-slate-500">3</span>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg mb-2">No one owns it</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">L&D believes transfer happens 'back at the office' — outside their remit. Managers believe the training department is solely responsible. The result: learning transfer falls into a no-man's land with no clear owner.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 rounded-3xl border-t-4 border-t-emerald-500 box-glow mt-8">
+                    <h3 class="text-emerald-400 font-black uppercase tracking-widest text-sm mb-6 flex items-center gap-2 text-center justify-center"><i data-lucide="handshake" class="w-5 h-5"></i> The Shared Ownership Principle (Non-Negotiable)</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-black/30 p-5 rounded-2xl border border-white/5">
+                            <h4 class="text-white font-bold mb-3 flex items-center gap-2"><i data-lucide="layout-template" class="w-4 h-4 text-emerald-500"></i> L&D Owns:</h4>
+                            <p class="text-sm text-slate-400">Quality of learning design, transfer infrastructure, post-training triggers, and measurement.</p>
+                        </div>
+                        <div class="bg-black/30 p-5 rounded-2xl border border-white/5">
+                            <h4 class="text-white font-bold mb-3 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-emerald-500"></i> Managers Own:</h4>
+                            <p class="text-sm text-slate-400">Pre-training briefing, creating opportunity, providing coaching and recognition, and requiring application.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center bg-emerald-950/40 p-4 rounded-xl border border-emerald-900/50">
+                        <p class="text-sm font-medium text-emerald-100">
+                            L&D and line management BOTH co-own every learning initiative. Neither party can solve the transfer problem unilaterally. Both must act. When training fails to produce results, it does not matter whose fault it was — everyone suffers the consequences.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Implementation Steps -->
+            <div id="tab-sec2" class="nav-content fade-in space-y-6">
+                <header class="border-b border-emerald-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-8 h-8 text-emerald-400"></i> Implementation (8 Steps)
+                    </h2>
+                    <p class="text-slate-400 mt-2 text-sm">The following eight steps represent the complete implementation pathway for D4. Each step must be treated as a process, not a checklist tick.</p>
+                </header>
+
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step1')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">1</span> 
+                                Define & Measure Learning Transfer Properly
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step1" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>Most organisations fail at D4 before they even start because they measure the wrong things. Step 1 is to establish a proper definition and measurement baseline.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">How to Do It</h4>
+                                    <ul class="space-y-2 list-disc pl-5 text-slate-400">
+                                        <li><strong class="text-slate-200">Redefine 'success' for every programme:</strong> Success is not course completion, attendance, or a satisfaction score. Success is the percentage of employees who achieve an acceptable level of on-the-job performance improvement following training — i.e., who meet the conditions of satisfaction agreed in D1.</li>
+                                        <li><strong class="text-slate-200">Set a Transfer Rate target:</strong> Define the transfer rate as: (Number of employees who achieved performance improvement objectives / Total participants) × 100. Start by establishing your current baseline, even if the number is uncomfortable.</li>
+                                        <li><strong class="text-slate-200">Tie completion to demonstrated application:</strong> Best-practice organisations do not award credit or certificates until participants have demonstrated on-the-job application. Novartis requires manager attestation of on-the-job application before a programme is considered complete. Cox Media Group requires managers to acknowledge observable performance improvements.</li>
+                                        <li><strong class="text-slate-200">Track and report transfer:</strong> Assign someone the explicit responsibility for assessing and reporting transfer rates. Build it into your L&D dashboard. Review it with the same rigour you would apply to any business KPI.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Define and measure learning transfer as the percentage of employees who achieve performance improvement objectives following a learning intervention.</li>
+                                        <li>• Set a baseline transfer rate for each of your strategically important programmes.</li>
+                                        <li>• Do not award certificates or completion credits until on-the-job application is verified.</li>
+                                        <li>• Assign explicit ownership for measuring and improving transfer rates.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step2')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">2</span> 
+                                Conduct a Transfer Premortem Before Every Programme
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step2" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>Borrowed from organisational safety practice, the 'premortem' is a structured pre-launch exercise to identify what could cause a learning initiative to fail before it happens.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">How to Do It</h4>
+                                    <p class="text-slate-400">Bring together the programme sponsors, L&D designers, and ideally 2-3 line managers of target participants. Ask one central question:</p>
+                                    <blockquote class="border-l-2 border-emerald-500 pl-4 py-2 italic text-emerald-200 bg-emerald-900/10 rounded-r">
+                                        "What could cause this initiative to fail to produce a sustained and meaningful change in the way people do their work?"
+                                    </blockquote>
+                                    <p class="text-slate-400">Systematically work through the following categories of potential failure:</p>
+                                    <ul class="space-y-1.5 list-disc pl-5 text-slate-400 text-xs">
+                                        <li><strong class="text-slate-200">Learning quality:</strong> Is what will be taught relevant, valid, and truly best practice? Is it the right content for the right audience?</li>
+                                        <li><strong class="text-slate-200">Learning conditions:</strong> Will participants have the mental bandwidth to absorb the material? Is the timing right given current organisational pressures?</li>
+                                        <li><strong class="text-slate-200">Transfer opportunity:</strong> Will participants actually have the opportunity to apply these skills on the job? Will their managers permit them to do so?</li>
+                                        <li><strong class="text-slate-200">Manager support:</strong> Have we secured genuine commitment from managers to brief participants before and debrief them after? Are managers able and willing to require application?</li>
+                                        <li><strong class="text-slate-200">Incentives and accountability:</strong> Is the performance management system aligned with what will be taught? Will effort to apply new skills be recognised and rewarded?</li>
+                                        <li><strong class="text-slate-200">Peer environment:</strong> Are there likely to be peer-pressure dynamics that will undermine application?</li>
+                                        <li><strong class="text-slate-200">Performance support:</strong> Will participants have the tools, job aids, and access to coaching they need when they face difficulties applying the learning?</li>
+                                    </ul>
+                                    <p class="text-slate-400 italic text-xs mt-2">Document every identified risk. Then, for each risk, assign a mitigation owner and deadline. Revisit this premortem after the first cohort completes the programme.</p>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Make the premortem a mandatory gate before any new programme launch.</li>
+                                        <li>• Do not start instructional design until the premortem risks are documented and mitigated.</li>
+                                        <li>• Ask: 'What else needs to be in place to ensure learning gets applied on the job?'</li>
+                                        <li>• Revisit and update the premortem after each programme iteration.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step3')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">3</span> 
+                                Audit the Transfer Climate Before & After Every Programme
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step3" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>The transfer climate is defined as all the practices and procedures in an organisation that signal to people what is important. Research consistently shows that the transfer climate — not the quality of the training — is the primary determinant of whether training produces results.</p>
+                                <p class="text-xs text-slate-400">The American Express study is striking: participants who achieved high improvement were four times more likely to have had a pre-training discussion with their manager, nearly twice as likely to perceive their manager supported the training, and more than twice as likely to expect recognition for a training-related behaviour change.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">The Four Components of the Transfer Climate</h4>
+                                    <ul class="space-y-2 list-none text-slate-400 text-xs">
+                                        <li><strong class="text-emerald-300">Opportunity:</strong> Do participants have the chance to apply new skills? Will managers permit them to do so?</li>
+                                        <li><strong class="text-emerald-300">Incentives:</strong> Are there rewards (recognition, promotion, positive feedback) for applying new skills? Do employees believe rewards are based on actual performance rather than favouritism?</li>
+                                        <li><strong class="text-emerald-300">Impediments:</strong> Are there tangible barriers (lack of tools, information) or intangible ones (peer pressure, mixed signals from managers) that discourage application?</li>
+                                        <li><strong class="text-emerald-300">Triggers:</strong> Are there regular reminders that prompt participants to practise and apply what they learned? Post-training, learning goes 'out of sight, out of mind' unless actively triggered.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">The Transfer Climate Health Index (Exhibit D4.1)</h4>
+                                    <p class="text-xs text-slate-400 mb-2">Use this diagnostic tool before and after each programme to assess the state of the transfer climate. Administer it to participants who have recently completed a programme — or use it proactively by asking managers and sponsors to complete it as a premortem.</p>
+                                    
+                                    <div class="overflow-x-auto rounded-xl border border-white/10">
+                                        <table class="w-full text-left text-xs bg-slate-900/50">
+                                            <thead class="bg-emerald-900/30 text-emerald-300">
+                                                <tr><th class="p-3 font-bold" colspan="2">TRANSFER CLIMATE HEALTH INDEX <span class="text-[10px] font-normal text-emerald-200 ml-2">(Rate each item from 1 to 10)</span></th></tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-white/5">
+                                                <tr><td class="p-3 font-medium text-slate-200 w-1/4">1. Job Relevance</td><td class="p-3 text-slate-400">1 = Material has very little to do with my actual job | 10 = Everything taught is directly relevant to my job</td></tr>
+                                                <tr><td class="p-3 font-medium text-slate-200">2. Utility</td><td class="p-3 text-slate-400">1 = Using what I learned has had little or no impact on my performance | 10 = Applying it has significantly improved my performance</td></tr>
+                                                <tr><td class="p-3 font-medium text-slate-200">3. Work Group Support</td><td class="p-3 text-slate-400">1 = My coworkers ridicule or discourage me from using what I learned | 10 = Coworkers encourage me and are patient while I master new techniques</td></tr>
+                                                <tr><td class="p-3 font-medium text-slate-200">4. Manager's Involvement</td><td class="p-3 text-slate-400">1 = My manager has actively discouraged me or said nothing | 10 = My manager actively encouraged me to attend and to apply what I learned</td></tr>
+                                                <tr><td class="p-3 font-medium text-slate-200">5. Feedback and Coaching</td><td class="p-3 text-slate-400">1 = I have received no feedback or coaching on my efforts to apply what I learned | 10 = I have received helpful feedback and coaching on how to use what I learned</td></tr>
+                                                <tr><td class="p-3 font-medium text-slate-200">6. Recognition and Reward</td><td class="p-3 text-slate-400">1 = I have received no recognition or reward for applying what I learned | 10 = My efforts have been recognised and I have been (or expect to be) rewarded</td></tr>
+                                                <tr><td class="p-3 font-medium text-slate-200">7. Accountability</td><td class="p-3 text-slate-400">1 = No one will notice or say anything if I do not use any of the training | 10 = I am expected to apply what I learned; if I do not, there will be consequences</td></tr>
+                                            </tbody>
+                                            <tfoot class="bg-black/30 border-t border-white/10">
+                                                <tr>
+                                                    <td colspan="2" class="p-3">
+                                                        <span class="font-bold text-white text-[11px] uppercase tracking-wider block mb-1">Scoring Guide:</span>
+                                                        <span class="text-rose-400 font-bold">1-4 = Unhealthy</span> <span class="text-slate-400">identify/address root causes.</span> | 
+                                                        <span class="text-amber-400 font-bold">5-6 = Moderate</span> <span class="text-slate-400">improvement needed.</span> | 
+                                                        <span class="text-emerald-400 font-bold">7-10 = Healthy</span> <span class="text-slate-400">facilitates transfer.</span>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">Using Trigger Systems to Keep Learning Top of Mind</h4>
+                                    <p class="text-xs text-slate-400">One of the most neglected and high-impact elements of the transfer climate is the use of systematic triggers — regular reminders that prompt participants to practise what they learned. After most training programmes, participants never hear from L&D again until the next course invitation. This silence signals: 'You can forget about the training.'</p>
+                                    <ul class="space-y-1.5 list-disc pl-5 text-slate-400 text-xs">
+                                        <li>Design a post-programme trigger schedule of at least 8-12 weeks. This should include email reminders, nudge messages, calendar prompts, or manager check-in cues.</li>
+                                        <li>Effective reminders have two key attributes (Levinson and Greider): they must reliably get the participant's attention, and they must occur often enough to serve as a useful cue.</li>
+                                        <li>Content of triggers: Reference the specific learning objectives, the participant's personal transfer goals, and new examples or scenarios to practise with.</li>
+                                        <li>Even simple, non-specific periodic reminders significantly improved on-the-job behaviour change compared to training-only control groups.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Administer the Transfer Climate Health Index to participants 4-6 weeks after every major programme.</li>
+                                        <li>• Investigate root causes of any item scoring below 5. Assign a mitigation plan with an owner.</li>
+                                        <li>• Design a post-programme trigger schedule for every programme — minimum 8 weeks, with touchpoints at weeks 1, 2, 4, 6, and 8.</li>
+                                        <li>• Use the climate index preemptively (before a programme) to identify risks and design countermeasures.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step4')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">4</span> 
+                                Establish the Preconditions for Transfer
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step4" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>Even if the transfer climate is excellent, transfer will fail if the preconditions are not in place. These are foundational requirements that must be met before transfer can occur.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">Precondition 1: Relevant, High-Quality Learning Took Place</h4>
+                                    <p class="text-xs text-slate-400">Employees cannot transfer what they have not learned. Four attributes of the learning itself are critical:</p>
+                                    <ul class="space-y-1.5 list-disc pl-5 text-slate-400 text-xs">
+                                        <li><strong class="text-slate-200">Content validity:</strong> What was taught must be the right content — relevant, valid, and representing genuine best practices.</li>
+                                        <li><strong class="text-slate-200">Instructional design:</strong> How it was learned determines how well it can be retrieved and applied.</li>
+                                        <li><strong class="text-slate-200">Participant capacity:</strong> Did participants have the mental bandwidth and time to absorb the material? Overly heavy workloads reduce learning quality.</li>
+                                        <li><strong class="text-slate-200">Motivation to learn:</strong> Depth of learning is directly influenced by the degree to which participants are convinced the material is relevant and useful.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">Precondition 2: Participant Self-Efficacy (Growth Mindset)</h4>
+                                    <p class="text-xs text-slate-400">Employees must have personal confidence in their ability to adapt and improve. Participants who believe they can change and grow are significantly more likely to attempt to apply new learning. Enhance it through:</p>
+                                    <ul class="space-y-1.5 list-disc pl-5 text-slate-400 text-xs">
+                                        <li>Positive feedback and recognition of early efforts, however imperfect.</li>
+                                        <li>Recognition of small wins — even partial progress toward application deserves acknowledgement.</li>
+                                        <li>Seeing peers successfully apply new learning (social proof).</li>
+                                        <li>Structured self-reflection prompts in the post-training period.</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">Precondition 3: Addressing the Motivation-Volition Gap</h4>
+                                    <p class="text-xs text-slate-400">Motivation alone does not produce behaviour change. Research (Heckhausen's action gap model) shows that taking action requires both:</p>
+                                    <ul class="space-y-1.5 list-none text-slate-400 text-xs pl-2 border-l border-slate-700">
+                                        <li><strong class="text-emerald-300">Motivation:</strong> The desire to change (why it matters to me personally).</li>
+                                        <li><strong class="text-emerald-300">Volition (willpower):</strong> The situational support and triggers that move an employee from wanting to change to actually changing.</li>
+                                    </ul>
+                                    <p class="text-[11px] text-slate-500 italic mt-1">Even in life-or-death situations, only 10% succeed in changing their behaviour when motivation alone is provided. L&D programmes must provide both.</p>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Verify content relevance with line managers before every programme launch. If content cannot be directly tied to on-the-job application, do not include it.</li>
+                                        <li>• Check that participants are not in a high-pressure period where learning capacity will be compromised. Time programmes appropriately.</li>
+                                        <li>• Build self-efficacy by including progressive, low-stakes practice during training. Celebrate early application wins in post-training communications.</li>
+                                        <li>• Provide both a compelling reason to change (motivation) AND specific situational supports, triggers, and incentives that drive action (volition).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 5 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step5')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">5</span> 
+                                Apply the 12 Levers of Transfer Effectiveness
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step5" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>Developed by the Institute for Transfer Effectiveness (Weinbauer-Heidel and Martinelli), the 12 Levers framework identifies the specific actionable factors across three domains — Training Design, Participants, and Organisation — that must be proactively managed for effective transfer.</p>
+                                <p class="text-xs text-emerald-300 font-bold">The critical insight: transfer barriers in all three areas must be identified and addressed BEFORE the programme begins. Transfer planning is not an afterthought — it is embedded into programme design from day one.</p>
+                                
+                                <div class="overflow-x-auto rounded-xl border border-white/10 shadow-lg">
+                                    <table class="w-full text-left text-xs bg-slate-900/50">
+                                        <thead class="bg-emerald-900/30 text-emerald-300">
+                                            <tr><th class="p-2 border-b border-white/10 w-8">#</th><th class="p-2 border-b border-white/10">Area & Lever</th><th class="p-2 border-b border-white/10">Key Question to Ask</th><th class="p-2 border-b border-white/10">Practical Actions to Drive Transfer</th></tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-white/5">
+                                            <!-- Training Design -->
+                                            <tr class="bg-blue-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">1</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-blue-400 font-bold mb-0.5">Training Design</span><span class="font-medium text-white">Content Relevance</span></td>
+                                                <td class="p-2 text-slate-400 italic">Is the content directly applicable to participants' real jobs?</td>
+                                                <td class="p-2 text-slate-300">Co-create training content with line managers. Align every module to actual on-the-job tasks. Remove content not tied to transfer goals.</td>
+                                            </tr>
+                                            <tr class="bg-blue-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">2</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-blue-400 font-bold mb-0.5">Training Design</span><span class="font-medium text-white">Transfer Design</span></td>
+                                                <td class="p-2 text-slate-400 italic">Is the training designed with transfer as the end goal?</td>
+                                                <td class="p-2 text-slate-300">Build in practice of real work scenarios. Sequence content for application. Use action planning throughout, not just at the end.</td>
+                                            </tr>
+                                            <tr class="bg-blue-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">3</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-blue-400 font-bold mb-0.5">Training Design</span><span class="font-medium text-white">Learning Transfer Motivation</span></td>
+                                                <td class="p-2 text-slate-400 italic">Are participants convinced the training is worth applying?</td>
+                                                <td class="p-2 text-slate-300">Open training with why this matters to their specific role. Use case studies from their context. Engage them in identifying real problems it solves.</td>
+                                            </tr>
+                                            <!-- Participants -->
+                                            <tr class="bg-purple-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">4</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-purple-400 font-bold mb-0.5">Participants</span><span class="font-medium text-white">Expectation Clarity</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do participants know exactly what behaviors are expected post-training?</td>
+                                                <td class="p-2 text-slate-300">Distribute pre-program self-assessments with transfer goals. Ask participants to identify critical incidents to address. Reinforce expected behaviors at every module.</td>
+                                            </tr>
+                                            <tr class="bg-purple-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">5</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-purple-400 font-bold mb-0.5">Participants</span><span class="font-medium text-white">Self-Efficacy</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do participants believe they can actually apply this?</td>
+                                                <td class="p-2 text-slate-300">Celebrate small wins during training. Use peer success stories. Provide structured practice with low-stakes feedback before real-world application.</td>
+                                            </tr>
+                                            <tr class="bg-purple-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">6</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-purple-400 font-bold mb-0.5">Participants</span><span class="font-medium text-white">Volition / Motivation to Transfer</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do participants genuinely want to apply this after training?</td>
+                                                <td class="p-2 text-slate-300">Have participants write personal commitment statements. Co-create application goals. Connect learning to participants' own performance objectives.</td>
+                                            </tr>
+                                            <tr class="bg-purple-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">7</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-purple-400 font-bold mb-0.5">Participants</span><span class="font-medium text-white">Transfer Planning</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do participants leave with a concrete action plan?</td>
+                                                <td class="p-2 text-slate-300">Reserve 10% of training time for individual transfer planning. Use standardized planning folders. Include specific 'next baby steps.' Send plan to manager.</td>
+                                            </tr>
+                                            <!-- Organisation -->
+                                            <tr class="bg-amber-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">8</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-amber-400 font-bold mb-0.5">Organisation</span><span class="font-medium text-white">Opportunity to Transfer</span></td>
+                                                <td class="p-2 text-slate-400 italic">Will participants have actual chances to use these skills on the job?</td>
+                                                <td class="p-2 text-slate-300">Confirm with managers before training that participants will have the opportunity. If not, delay or redesign training. Remove bureaucratic barriers.</td>
+                                            </tr>
+                                            <tr class="bg-amber-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">9</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-amber-400 font-bold mb-0.5">Organisation</span><span class="font-medium text-white">Personal Capacity for Change</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do participants have the bandwidth to take on behavior change right now?</td>
+                                                <td class="p-2 text-slate-300">Time training appropriately — avoid peak workload periods. Keep programs spaced out. Check with managers on participants' current workload.</td>
+                                            </tr>
+                                            <tr class="bg-amber-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">10</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-amber-400 font-bold mb-0.5">Organisation</span><span class="font-medium text-white">Supervisor Support</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do supervisors encourage, monitor, and reinforce application?</td>
+                                                <td class="p-2 text-slate-300">Brief supervisors before training. Give them 3-4 specific post-training conversation questions. Tell them their support will be evaluated. Schedule debrief meetings.</td>
+                                            </tr>
+                                            <tr class="bg-amber-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">11</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-amber-400 font-bold mb-0.5">Organisation</span><span class="font-medium text-white">Peer Support</span></td>
+                                                <td class="p-2 text-slate-400 italic">Do colleagues reinforce and encourage new behaviors?</td>
+                                                <td class="p-2 text-slate-300">Establish transfer partnerships. Schedule peer check-ins post-training. Create communities of practice. Address negative peer pressure proactively.</td>
+                                            </tr>
+                                            <tr class="bg-amber-900/10 hover:bg-white/5 transition-colors">
+                                                <td class="p-2 text-slate-500">12</td>
+                                                <td class="p-2"><span class="block text-[9px] uppercase tracking-widest text-amber-400 font-bold mb-0.5">Organisation</span><span class="font-medium text-white">Organisational Change Readiness</span></td>
+                                                <td class="p-2 text-slate-400 italic">Does the wider organisation support the change this training requires?</td>
+                                                <td class="p-2 text-slate-300">Assess alignment between training content and performance management systems. Ensure senior leaders model and endorse the behaviors being taught.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4"></i> How To Use The 12 Levers In Practice</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li><strong class="text-white">Step A:</strong> Before designing any programme, use the 12 Levers as an audit framework. Rate each lever from 1-5 based on current organisational conditions.</li>
+                                        <li><strong class="text-white">Step B:</strong> Identify the levers rated 3 or below — these are your transfer barriers. Design specific interventions to address each barrier.</li>
+                                        <li><strong class="text-white">Step C:</strong> Integrate lever-specific actions into the programme design. Do not treat them as add-ons — they must be built in.</li>
+                                        <li><strong class="text-white">Step D:</strong> After programme delivery, use participant feedback to assess whether the lever-specific interventions worked. Refine for the next iteration.</li>
+                                        <li><strong class="text-white">Step E:</strong> Consider creating a 'Trainer Code' that commits trainers to explicitly fostering all 12 levers.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step6')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">6</span> 
+                                Activate & Equip Managers as Transfer Champions
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step6" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>Managers are the single most influential and most underutilised factor in learning transfer. A review of almost 100 research papers found broad support for managers' outsized impact on transfer. Gallup research found that 70% of the variance in team engagement is determined solely by the manager.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">The Manager Engagement Continuum (Kirkpatrick's Range)</h4>
+                                    <p class="text-xs text-slate-400 mb-2">Managers' responses to training exist on a continuum. The book is explicit: indifference (saying nothing) is not neutral — it is effectively negative, because employees interpret silence as 'you can forget about the training.'</p>
+                                    
+                                    <div class="overflow-x-auto rounded-xl border border-white/10">
+                                        <table class="w-full text-left text-xs bg-slate-900/50">
+                                            <thead class="bg-emerald-900/30 text-emerald-300">
+                                                <tr><th class="p-2 border-b border-white/10 w-1/4">Level</th><th class="p-2 border-b border-white/10 w-1/3">Manager Behaviour</th><th class="p-2 border-b border-white/10">Impact on Transfer & What L&D Should Do</th></tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-white/5">
+                                                <tr>
+                                                    <td class="p-2"><span class="bg-red-900/50 text-red-300 font-bold px-2 py-0.5 rounded text-[10px]">ACTIVELY PREVENTS</span></td>
+                                                    <td class="p-2 text-slate-300 italic">Says: 'That may be what you learned, but that is not how we do it here.' Forbids application of new skills.</td>
+                                                    <td class="p-2 text-slate-400"><strong class="text-red-400">CRITICAL FAILURE.</strong> L&D must escalate to senior leadership. This indicates a failure to secure management buy-in upfront. Address with the manager's senior leader. Do not run further training until resolved.</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="p-2"><span class="bg-orange-900/50 text-orange-300 font-bold px-2 py-0.5 rounded text-[10px]">DISCOURAGES</span></td>
+                                                    <td class="p-2 text-slate-300 italic">Makes negative comments about the training. Tells participants to revert to old methods or use shortcuts instead.</td>
+                                                    <td class="p-2 text-slate-400"><strong class="text-orange-400">DAMAGING.</strong> Wastes training investment and confuses participants. L&D should flag to HR and the manager's supervisor. Share evidence of cost of learning scrap.</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="p-2"><span class="bg-yellow-900/50 text-yellow-300 font-bold px-2 py-0.5 rounded text-[10px]">NEUTRAL / INDIFFERENT</span></td>
+                                                    <td class="p-2 text-slate-300 italic">Says nothing about training before or after. Neither encourages nor discourages application.</td>
+                                                    <td class="p-2 text-slate-400"><strong class="text-yellow-400">EFFECTIVELY NEGATIVE.</strong> Employees interpret silence as 'don't bother.' Indifference is the most common problem. Treat as a red flag requiring immediate intervention.</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="p-2"><span class="bg-blue-900/50 text-blue-300 font-bold px-2 py-0.5 rounded text-[10px]">PERMITS</span></td>
+                                                    <td class="p-2 text-slate-300 italic">Allows participants to use new skills but offers no active encouragement or follow-up.</td>
+                                                    <td class="p-2 text-slate-400"><strong class="text-blue-400">MINIMUM BASELINE.</strong> Better than neutral but far from optimal. Coach managers toward active encouragement with simple scripts and brief time commitments.</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="p-2"><span class="bg-teal-900/50 text-teal-300 font-bold px-2 py-0.5 rounded text-[10px]">ENCOURAGES</span></td>
+                                                    <td class="p-2 text-slate-300 italic">Actively encourages use of new learning. Asks about progress. Provides positive feedback and recognition.</td>
+                                                    <td class="p-2 text-slate-400"><strong class="text-teal-400">STRONG POSITIVE IMPACT.</strong> This is the minimum L&D should aim for from all managers. Provide managers with specific conversation guides and recognition cues.</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="p-2"><span class="bg-emerald-900/50 text-emerald-300 font-bold px-2 py-0.5 rounded text-[10px]">REQUIRES</span></td>
+                                                    <td class="p-2 text-slate-300 italic">Makes application of new learning a non-negotiable expectation. Integrates it into performance reviews and team processes.</td>
+                                                    <td class="p-2 text-slate-400"><strong class="text-emerald-400">MAXIMUM IMPACT.</strong> The gold standard. Application becomes 'the way we do business here.' Best practice: link training completion to demonstrated on-the-job application, not just attendance.</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-2">The Pre-Training Manager Briefing</h4>
+                                        <p class="text-xs text-slate-400 mb-2">A pre-training discussion between a manager and their direct report has an outsized impact because it signals the manager's interest and primes the employee to learn. Provide a briefing pack including:</p>
+                                        <ul class="text-xs text-slate-400 space-y-1 list-disc pl-4">
+                                            <li>A short summary (1 page maximum) of the business need, topics covered, and expected role.</li>
+                                            <li>Three specific questions to discuss before training begins.</li>
+                                            <li>A clear statement that manager support will be tracked.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-2">The Post-Training Follow-Up</h4>
+                                        <p class="text-xs text-slate-400 mb-2">Immediately after a programme, managers should:</p>
+                                        <ul class="text-xs text-slate-400 space-y-1 list-disc pl-4">
+                                            <li>Discuss key takeaways — what was most relevant?</li>
+                                            <li>Review the participant's transfer plan/action items.</li>
+                                            <li>Schedule a follow-up conversation at 4 weeks to review progress.</li>
+                                            <li>At 8-12 weeks, assess observable changes and provide formal recognition.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Never settle for managerial indifference. Saying nothing is negative. Make this explicit.</li>
+                                        <li>• Provide every manager with a pre-training briefing pack.</li>
+                                        <li>• Send all participant transfer plans to their managers with simple coaching guidance.</li>
+                                        <li>• Work with senior leaders to make supporting learning transfer part of every manager's annual review.</li>
+                                        <li>• Share internal data on the ROI of manager coaching to make the business case.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step7')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">7</span> 
+                                Raise Awareness & Secure Senior Leadership Engagement
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step7" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>The learning transfer problem will never be solved at the programme level alone. It requires senior leadership ownership and organisational systems that are aligned with transfer goals. This step is about building the business case and securing the mandate from the top.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">How to Make Learning Scrap Visible to Senior Leaders</h4>
+                                    <p class="text-xs text-slate-400">Learning transfer failure is a hidden cost — it does not appear on a balance sheet. L&D must make it visible:</p>
+                                    <ul class="space-y-1.5 list-disc pl-5 text-slate-400 text-xs">
+                                        <li><strong class="text-slate-200">The manufacturing scrap analogy:</strong> 'In production, we track and minimise scrap relentlessly. We do not allow 60% of manufactured product to be wasted. Why do we tolerate 60% of our learning investment being wasted?'</li>
+                                        <li><strong class="text-slate-200">The customer satisfaction analogy:</strong> Ask senior managers: 'If only 20% of your external customers were satisfied with your service, would you be concerned? We estimate only 20% of employees are applying what they learn. Why is that acceptable?'</li>
+                                        <li><strong class="text-slate-200">Quantify the cost:</strong> Calculate the direct cost of learning scrap: total cost of the programme × (1 - transfer rate). Present this in business financial terms.</li>
+                                        <li><strong class="text-slate-200">Present the opportunity:</strong> Frame the conversation not only as a cost of waste but as an opportunity: 'A 20-percentage-point improvement in transfer rates would generate £X in additional performance value.'</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Assess the health of the transfer climate for strategically important programmes and present findings to senior management.</li>
+                                        <li>• Poll participants on the extent to which they received manager support. Share results candidly.</li>
+                                        <li>• Propose an SLA between L&D and line management for every programme.</li>
+                                        <li>• Build a quarterly L&D impact scorecard that includes transfer rates alongside activity metrics.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 8 -->
+                    <div class="glass-card rounded-2xl border border-emerald-900/40 overflow-hidden">
+                        <button onclick="toggleAccordion('d4-step8')" class="w-full p-5 text-left flex items-center justify-between hover:bg-white/5 transition-colors focus:outline-none">
+                            <span class="font-bold text-white flex items-center gap-4 text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/30">8</span> 
+                                Drive Active Transfer Management: The Follow-Through System
+                            </span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-500 accordion-icon"></i>
+                        </button>
+                        <div id="d4-step8" class="accordion-content bg-black/30 px-5 pb-5 border-t border-white/5">
+                            <div class="pt-4 text-sm text-slate-300 space-y-5">
+                                <p>Best-practice organisations do not leave transfer to chance. They actively manage the follow-through process with the same rigour they apply to any other critical business process. This is the execution engine of D4.</p>
+                                
+                                <div class="space-y-3">
+                                    <h4 class="text-white font-bold uppercase tracking-wider text-xs">Components of an Effective Transfer Management System</h4>
+                                    <ul class="space-y-1.5 list-disc pl-5 text-slate-400 text-xs">
+                                        <li><strong class="text-slate-200">Expectation-setting:</strong> From day one, participants know that the real measure of success is on-the-job application — not course completion.</li>
+                                        <li><strong class="text-slate-200">Transfer plans:</strong> Every participant leaves with a written transfer plan identifying: (1) the top 2-3 behaviours they will apply, (2) the specific situations, (3) actions in the first 30 days, and (4) who they will be accountable to.</li>
+                                        <li><strong class="text-slate-200">Manager notification:</strong> Automatically send each participant's transfer plan to their line manager at programme completion, including a coaching guide.</li>
+                                        <li><strong class="text-slate-200">Trigger system:</strong> Design and schedule at least 6-8 post-programme contact points over 8-12 weeks. The content should be specific, not generic.</li>
+                                        <li><strong class="text-slate-200">Peer accountability partnerships:</strong> Assign transfer partners who connect briefly every 2 weeks post-programme.</li>
+                                        <li><strong class="text-slate-200">Recognition system:</strong> Identify early transfer success stories and share them widely.</li>
+                                        <li><strong class="text-slate-200">Transfer rate tracking:</strong> At 30, 60, and 90 days, measure the transfer rate. Report it. Share it.</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="bg-black/40 p-4 rounded-xl border-l-2 border-emerald-500">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-1">The Energy Metaphor</h4>
+                                    <p class="text-xs text-slate-400 italic">"Training is like trying to shoot a projectile into space with a single cannon blast. No matter how powerful the initial impulse, gravity and air resistance (habit and organisational inertia) bring it back to earth. Learning initiatives require a continuing input of energy over time to help participants achieve 'escape velocity' — where new behaviours become the default."</p>
+                                </div>
+
+                                <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                                    <h4 class="text-emerald-400 font-bold text-xs uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Practical Application Actions</h4>
+                                    <ul class="space-y-1 text-emerald-100/80 text-xs">
+                                        <li>• Design and document a Transfer Management Plan for every programme before launch.</li>
+                                        <li>• Collect transfer plans from every participant at programme close. Do not end a programme without this.</li>
+                                        <li>• Send transfer plans to participants' managers within 24 hours of programme completion.</li>
+                                        <li>• Run the trigger schedule as a managed campaign — not an afterthought. Assign ownership to a specific person in L&D.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Key Frameworks (FLASHCARDS) -->
+            <div id="tab-sec3" class="nav-content fade-in space-y-6">
+                <header class="border-b border-emerald-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="layers" class="w-8 h-8 text-emerald-400"></i> Key Frameworks & Research
+                    </h2>
+                    <p class="text-emerald-200/70 mt-2 text-sm">Scroll horizontally and click to flip the cards for detailed framework notes.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x snap-x-mandatory hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- Card 1 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="calculator" class="w-12 h-12 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2 leading-tight">The Core Equation</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">L × T = R</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Tap to flip</div>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-emerald-500/50 bg-[#022c22] p-6 flex flex-col shadow-[0_0_25px_rgba(16,185,129,0.15)] overflow-y-auto hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm">Learning × Transfer = Results</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium">The foundational formula of D3 and D4. Even a '10 out of 10' learning experience produces zero results if transfer is zero.</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium mt-2">This formula quantifies the relative investment value of improving instruction vs. improving transfer. Improving transfer produces dramatically greater ROI per dollar invested than further improving instruction.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="activity" class="w-12 h-12 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2 leading-tight">Vroom's Expectancy Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Motivation to Transfer</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Tap to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-blue-500/50 bg-[#022c22] p-6 flex flex-col shadow-[0_0_25px_rgba(59,130,246,0.15)] overflow-y-auto hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm">Vroom's Expectancy Model (1994)</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium">Effort is proportional to motivation. Motivation in the workplace is the product of three factors:</p>
+                                <ul class="text-[11px] text-slate-300 list-disc pl-4 mt-2 space-y-1.5">
+                                    <li><strong class="text-blue-200">Expectancy:</strong> belief that effort will lead to improved performance.</li>
+                                    <li><strong class="text-blue-200">Instrumentality:</strong> belief that improved performance will be recognised and rewarded.</li>
+                                    <li><strong class="text-blue-200">Valence:</strong> the relative personal value of the expected reward.</li>
+                                </ul>
+                                <p class="text-[11px] text-slate-400 mt-2 italic">All three must be addressed in programme design.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="brain-circuit" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2 leading-tight">Gagné's 9 Steps</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Conditions for Learning</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Tap to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-amber-500/50 bg-[#022c22] p-6 flex flex-col shadow-[0_0_25px_rgba(245,158,11,0.15)] overflow-y-auto hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm">Gagné's Nine Steps of Instruction</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium">A foundational instructional design framework describing the nine conditions required for effective learning.</p>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium mt-2">Particularly important in the corporate context: gain attention first, state objectives in terms of WIIFM (What's in it for me), ensure adequate practice, and build in retention and transfer support as the final step.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="cpu" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2 leading-tight">The AGES Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Neuroscience Design</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Tap to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-rose-500/50 bg-[#022c22] p-6 flex flex-col shadow-[0_0_25px_rgba(244,63,94,0.15)] overflow-y-auto hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-3 border-b border-rose-900/50 pb-2 text-sm">The AGES Model (2010)</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium">A neuroscience-based design checklist from the Neuroleadership Institute:</p>
+                                <ul class="text-[11px] text-slate-300 list-disc pl-4 mt-2 space-y-1.5">
+                                    <li><strong class="text-rose-200">Attention:</strong> Limited capacity, avoid multi-tasking.</li>
+                                    <li><strong class="text-rose-200">Generation:</strong> Learner must create their own meaning/connections.</li>
+                                    <li><strong class="text-rose-200">Emotions:</strong> Mild challenge optimises; high stress inhibits.</li>
+                                    <li><strong class="text-rose-200">Spacing:</strong> Revisiting intervals generates greater learning than massed study.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-purple-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="users" class="w-12 h-12 text-purple-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2 leading-tight">Adult Learning Principles</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Knowles, Holton & Swanson</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Tap to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-purple-500/50 bg-[#022c22] p-6 flex flex-col shadow-[0_0_25px_rgba(168,85,247,0.15)] overflow-y-auto hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-3 border-b border-purple-900/50 pb-2 text-sm">Adult Learning Principles</h3>
+                                <ul class="text-[11px] text-slate-300 list-disc pl-4 mt-2 space-y-1.5 font-medium">
+                                    <li>Adults are practical and value relevance above all.</li>
+                                    <li>They are goal-oriented (how does this serve my goals?).</li>
+                                    <li>They learn most effectively from experience and practice.</li>
+                                    <li>They require respect for the knowledge they bring.</li>
+                                    <li>They are autonomous and self-directed.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-teal-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="repeat" class="w-12 h-12 text-teal-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2 leading-tight">Deliberate Practice</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Ericsson (1993)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Tap to flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-teal-500/50 bg-[#022c22] p-6 flex flex-col shadow-[0_0_25px_rgba(20,184,166,0.15)] overflow-y-auto hide-scrollbar">
+                                <h3 class="text-teal-300 font-bold mb-3 border-b border-teal-900/50 pb-2 text-sm">Deliberate Practice</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed font-medium">What differentiates expert performers is not natural talent but 'deliberate practice': repetition that focuses on technique, requires intense concentration, provides feedback, and includes reflection.</p>
+                                <p class="text-[11px] text-teal-200 mt-2 italic border-l-2 border-teal-500 pl-2">Corporate implication: 1–3 months of daily deliberate on-the-job practice is required before a new behaviour becomes automatic.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 4: Official Checklist -->
+            <div id="tab-sec4" class="nav-content fade-in space-y-6">
+                <header class="border-b border-emerald-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-8 h-8 text-emerald-400"></i> Official D4 Checklist
+                    </h2>
+                    <p class="text-slate-400 mt-2 text-sm">Use this to formulate a robust transfer plan for every programme. Review it before launch and audit compliance after each cohort.</p>
+                </header>
+
+                <div class="glass-card rounded-2xl overflow-hidden border border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.1)]">
+                    <div class="bg-emerald-900/40 px-6 py-4 border-b border-emerald-500/30">
+                        <h3 class="text-emerald-300 font-bold tracking-wider text-sm uppercase flex items-center gap-2"><i data-lucide="clipboard-list" class="w-5 h-5"></i> D4 Drive Learning Transfer</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Participants are awarded credit or certificates ONLY when they have demonstrated on-the-job application and performance improvement.</span>
+                        </label>
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Learning is kept top of mind through periodic reminders about the programme's content, the participant's personal goals, and the need to continue to practise new knowledge and skills.</span>
+                        </label>
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Managers are informed of the programme's objectives and provided with practical guidance on how to maximise its value.</span>
+                        </label>
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Supervisors are held accountable for coaching their employees after training and recognised for doing so.</span>
+                        </label>
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Managers hold their direct reports accountable for using what they learned.</span>
+                        </label>
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Appropriate recognition is provided for those who make great progress and/or complete their objectives.</span>
+                        </label>
+                        <label class="flex items-start gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-5 h-5 mt-0.5 accent-emerald-500 bg-slate-900 border-slate-700 rounded cursor-pointer">
+                            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Someone has explicit responsibility for assessing and reporting the amount of learning transfer and for suggesting ways to increase it.</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: Recommendations (FLASHCARDS) -->
+            <div id="tab-sec5" class="nav-content fade-in space-y-6">
+                <header class="border-b border-emerald-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-emerald-400"></i> Call to Action Recommendations
+                    </h2>
+                    <p class="text-emerald-200/70 mt-2 text-sm">Scroll horizontally and tap cards for specific actions for L&D and Line Leaders.</p>
+                </header>
+
+                <h3 class="text-xl font-bold text-white mb-2 mt-4">For L&D Leaders</h3>
+                <div class="flex overflow-x-auto snap-x snap-x-mandatory hide-scrollbar gap-6 pb-6 px-2 -mx-2">
+                    <!-- L&D 1 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 mb-4 border border-blue-500/20"><i data-lucide="thermometer" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Assess Climate</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Transfer Health</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-blue-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Assess the health of the transfer climate for your most strategically important programme. Take action to improve any deficiencies identified.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- L&D 2 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 mb-4 border border-blue-500/20"><i data-lucide="message-square" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Poll Participants</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Manager Support Data</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-blue-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Poll participants to find out to what extent they received support from their managers. Share the results and have a candid discussion with senior management.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- L&D 3 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 mb-4 border border-blue-500/20"><i data-lucide="bell" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Implement Triggers</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Post-Programme Nudges</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-blue-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Actively remind participants to use what they have learned. Design and implement a trigger schedule for every active programme.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- L&D 4 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 mb-4 border border-blue-500/20"><i data-lucide="wrench" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Equip Supervisors</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Make it Simple</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-blue-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(59,130,246,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Provide frontline supervisors with short, simple, effective actions they can take to boost learning transfer. Do not expect them to figure it out themselves.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-white mb-2 mt-6">For Line Leaders</h3>
+                <div class="flex overflow-x-auto snap-x snap-x-mandatory hide-scrollbar gap-6 pb-6 px-2 -mx-2">
+                    <!-- Line 1 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-400 mb-4 border border-amber-500/20"><i data-lucide="flag" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Finish Line Check</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Personal Reflection</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-amber-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(245,158,11,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Reflect on your own experience. Were you expected to follow through and generate a return on the company's investment — or was the last day of class treated as the finish line?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Line 2 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-400 mb-4 border border-amber-500/20"><i data-lucide="search" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Culture Audit</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Execution vs Indifference</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-amber-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(245,158,11,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Interview employees who recently attended programmes. Are developmental objectives taken seriously in your unit? Is there a culture of execution or a culture of indifference?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Line 3 -->
+                    <div class="perspective w-[260px] h-[300px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-400 mb-4 border border-amber-500/20"><i data-lucide="clipboard-check" class="w-6 h-6"></i></div>
+                                <h4 class="text-white font-bold text-lg leading-tight mb-2">Manager Awareness</h4>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-bold">Accountability Check</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-3xl border-2 border-amber-500/50 bg-[#022c22] p-6 flex flex-col justify-center shadow-[0_0_25px_rgba(245,158,11,0.15)] text-center">
+                                <p class="text-sm text-slate-200 leading-relaxed font-medium">Were managers of participants aware of the programme's business objectives? Did they hold their direct reports accountable for demonstrating a return on the educational investment?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6: Summary -->
+            <div id="tab-sec6" class="nav-content fade-in space-y-6">
+                <div class="text-center p-8 md:p-12 rounded-[2.5rem] bg-[#022c22] border border-emerald-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_0_60px_rgba(16,185,129,0.1)] relative overflow-hidden mt-8">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-50"></div>
+                    
+                    <h2 class="text-emerald-500 uppercase tracking-widest font-black text-sm mb-6 emerald-glow">D4 Summary: The Core Principles</h2>
+                    <p class="text-lg text-slate-300 leading-relaxed max-w-3xl mx-auto mb-8 font-medium">
+                        D4: Drive Learning Transfer is the discipline that converts learning investment into business results. It is the yield-limiting step in the entire L&D value chain. Improving transfer is the single greatest opportunity available to any L&D function.
+                    </p>
+
+                    <div class="bg-black/40 border border-emerald-500/20 p-6 rounded-2xl text-left max-w-3xl mx-auto">
+                        <h3 class="text-emerald-400 font-bold mb-4 uppercase tracking-widest text-xs border-b border-emerald-900/50 pb-2">The Five Non-Negotiable Principles of D4</h3>
+                        <ul class="space-y-4 text-sm text-slate-300">
+                            <li><strong class="text-white">1. MEASURE IT.</strong> Define transfer as on-the-job performance improvement, not course completion. Establish a transfer rate and track it relentlessly.</li>
+                            <li><strong class="text-white">2. OWN IT JOINTLY.</strong> L&D and line management co-own every programme's success. Establish shared accountability before any programme launches.</li>
+                            <li><strong class="text-white">3. DESIGN FOR IT.</strong> Transfer is not an afterthought — it is embedded in programme design from the start. Use the 12 Levers as a pre-design audit.</li>
+                            <li><strong class="text-white">4. ACTIVATE MANAGERS.</strong> Managers are the highest-leverage transfer intervention available. Brief them before. Equip them to coach after. Require it, recognise it, and evaluate it.</li>
+                            <li><strong class="text-white">5. SUSTAIN IT.</strong> Transfer requires sustained energy over time. Build trigger systems, peer accountability, and manager follow-through cadences for every programme.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.nav-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            if(target) {
+                void target.offsetWidth; 
+                target.classList.add('active');
+            }
+            
+            const btn = document.getElementById(`btn-${tabId}`);
+            if(btn) btn.classList.add('active');
+
+            if (window.innerWidth < 768) {
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                content.style.maxHeight = null;
+            } else {
+                content.classList.add('expanded');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
