@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D6: Document Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Premium Orange Dark Theme Overrides */
+        body {
+            background-color: #0f172a; /* slate-900 */
+            color: #cbd5e1; /* slate-300 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #c2410c; border-radius: 10px; } /* orange-700 */
+        ::-webkit-scrollbar-thumb:hover { background: #ea580c; } /* orange-600 */
+
+        /* Animations & Glows */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .orange-glow { text-shadow: 0 0 20px rgba(249, 115, 22, 0.5); }
+        .box-glow { box-shadow: 0 0 30px rgba(249, 115, 22, 0.15), inset 0 0 20px rgba(249, 115, 22, 0.05); }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7); /* slate-800 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(249, 115, 22, 0.2); /* orange-500 */
+        }
+
+        /* Navigation */
+        .nav-content { display: none; }
+        .nav-content.active { display: block; }
+        
+        .nav-btn.active {
+            background: rgba(249, 115, 22, 0.15); /* orange-500 */
+            color: #fb923c; /* orange-400 */
+            border-left-color: #f97316; /* orange-500 */
+        }
+
+        /* Background Pattern */
+        .bg-mesh {
+            background-image: radial-gradient(at 0% 0%, rgba(194, 65, 12, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(153, 27, 27, 0.1) 0px, transparent 50%);
+        }
+
+        /* Flashcard 3D Effects */
+        .perspective { perspective: 1000px; }
+        .transform-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card.flipped .transform-3d { transform: rotateY(180deg); }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-mesh relative overflow-hidden">
+
+    <!-- Background Accents -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-orange-900/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-red-900/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-80 bg-slate-900/80 backdrop-blur-xl border-r border-orange-900/30 flex flex-col sticky top-0 md:h-screen shrink-0 z-20 shadow-2xl">
+        <div class="p-6 border-b border-orange-900/30">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-orange-900/30 border border-orange-500/30 text-orange-400 text-[10px] font-bold uppercase tracking-widest mb-4">
+                <i data-lucide="book-open" class="w-3 h-3"></i> L&D STANDARDIZATION
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight mb-2 orange-glow">
+                D6: Document Results
+            </h1>
+            <p class="text-xs text-orange-200/60 font-medium">A Complete Implementation Guide</p>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto flex flex-col gap-1" id="nav-container">
+            <button onclick="switchMainTab('intro')" id="btn-intro" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="home" class="w-4 h-4"></i> Overview & Summary
+            </button>
+            <button onclick="switchMainTab('sec1')" id="btn-sec1" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i> 1. Why D6 Exists
+            </button>
+            <button onclick="switchMainTab('sec2')" id="btn-sec2" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> 2. The Four Principles
+            </button>
+            <button onclick="switchMainTab('sec3')" id="btn-sec3" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="target" class="w-4 h-4"></i> 3. What to Measure
+            </button>
+            <button onclick="switchMainTab('sec4')" id="btn-sec4" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="list-ordered" class="w-4 h-4"></i> 4. The 6-Step Process
+            </button>
+            <button onclick="switchMainTab('sec5')" id="btn-sec5" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="layers" class="w-4 h-4"></i> 5. Key Frameworks
+            </button>
+            <button onclick="switchMainTab('sec6')" id="btn-sec6" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="check-square" class="w-4 h-4"></i> 6. D6 Checklist
+            </button>
+            <button onclick="switchMainTab('sec7')" id="btn-sec7" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="users" class="w-4 h-4"></i> 7. Recommendations
+            </button>
+            <button onclick="switchMainTab('sec8')" id="btn-sec8" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all border-l-4 border-transparent font-medium text-sm">
+                <i data-lucide="zap" class="w-4 h-4"></i> 8. Quick Reference
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 lg:p-12 h-full md:h-screen overflow-y-auto relative z-10 scroll-smooth">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- INTRO TAB -->
+            <div id="tab-intro" class="nav-content active fade-in space-y-8">
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden box-glow border-t-2 border-t-orange-500">
+                    <i data-lucide="quote" class="absolute top-6 right-6 w-16 h-16 text-orange-500/10"></i>
+                    <p class="text-xl md:text-2xl font-bold text-white leading-relaxed italic relative z-10">
+                        "You, your leaders, and your investors are interested in learning only insofar as it improves performance and gets business results."
+                    </p>
+                    <p class="mt-4 text-orange-400 font-medium">— Michael Dulworth and Frank Bordonaro</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-orange-500">
+                        <h3 class="text-orange-400 font-bold uppercase tracking-wider text-[10px] mb-1">Why Evaluate?</h3>
+                        <p class="text-white text-sm font-medium">To prove worth AND improve continuously. Both.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-amber-500">
+                        <h3 class="text-amber-400 font-bold uppercase tracking-wider text-[10px] mb-1">The Order</h3>
+                        <p class="text-white text-sm font-medium">Relevant → Credible → Compelling → Efficient.</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-rose-500">
+                        <h3 class="text-rose-400 font-bold uppercase tracking-wider text-[10px] mb-1">The Trap</h3>
+                        <p class="text-white text-sm font-medium">Confusing outputs (activity) with outcomes (results).</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-xl border-l-4 border-l-red-500">
+                        <h3 class="text-red-400 font-bold uppercase tracking-wider text-[10px] mb-1">The Brand</h3>
+                        <p class="text-white text-sm font-medium">Results only matter if people know about them.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <div id="tab-sec1" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="lightbulb" class="w-8 h-8 text-orange-500"></i> 1. Why D6 Exists
+                    </h2>
+                    <p class="text-orange-300/70 mt-2 text-sm">Click the cards to reveal the arguments for Documenting Results.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-orange-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-orange-900/20 transition-colors">
+                                <i data-lucide="scale" class="w-12 h-12 text-orange-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Fiduciary Duty</h3>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-3 border-b border-orange-900/50 pb-2 text-sm">1. Fiduciary Duty</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Business leaders have a legal and ethical obligation to use organisational resources responsibly. L&D initiatives consume time, money, and attention. Without credible evidence of impact, the learning budget is always a target for cuts.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-amber-900/20 transition-colors">
+                                <i data-lucide="shield-alert" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Strategic Survival</h3>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm">2. Strategic Survival</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Pfizer case: LEAD group was scaled back when market conditions forced retrenchment — but far less than learning functions without a documented track record of value. "If you wait until the CEO asks for an ROI study... it is too late." Start measuring now.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-rose-900/20 transition-colors">
+                                <i data-lucide="refresh-cw" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Continuous Improvement</h3>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-3 border-b border-rose-900/50 pb-2 text-sm">3. Continuous Improvement</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Evaluation is the mechanism by which learning functions get better year over year. Without measurement, there is no baseline, no comparison, and no evidence of whether interventions are working. Evaluation is the engine of improvement.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-red-500 p-6 flex flex-col items-center justify-center text-center shadow-lg hover:bg-red-900/20 transition-colors">
+                                <i data-lucide="triangle-alert" class="w-12 h-12 text-red-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">Why Efforts Fail</h3>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-red-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-red-300 font-bold mb-3 border-b border-red-900/50 pb-2 text-sm">Why Most Efforts Fail</h3>
+                                <ul class="text-[11px] text-slate-300 space-y-2 list-disc pl-4">
+                                    <li>Worrying about HOW to measure before defining WHAT to measure.</li>
+                                    <li>Confusing process outputs (activity metrics) with business outcomes.</li>
+                                    <li>Insisting on a DIY approach when evaluation is a professional discipline.</li>
+                                </ul>
+                                <p class="text-[10px] text-red-200 mt-2 bg-red-900/30 p-2 rounded">The Instrument Analogy: Don't debate ROI vs Kirkpatrick before knowing if you need to measure length, volume, or weight.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div id="tab-sec2" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-orange-500"></i> 2. The Four Guiding Principles
+                    </h2>
+                    <p class="text-orange-300/70 mt-2 text-sm">Click to explore the principles. They MUST be considered in this exact order.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- Principle 1 -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-orange-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400 font-bold text-xl mb-4 border border-orange-500/30">1</div>
+                                <h3 class="text-white font-bold text-xl mb-2">Relevant</h3>
+                                <p class="text-slate-400 text-xs">Measures what stakeholders actually value.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-2 border-b border-orange-900/50 pb-2 text-sm">Principle 1: Relevant</h3>
+                                <p class="text-[11px] text-slate-300 mb-2">An evaluation is relevant when it measures what stakeholders define as value—not what L&D assumes, and not what's easiest.</p>
+                                <ul class="text-[11px] text-slate-400 space-y-2 bg-black/20 p-2 rounded border border-white/5">
+                                    <li><strong class="text-white">To objectives:</strong> Must assess D1 outcomes. Measuring knowledge when the goal was sales is irrelevant.</li>
+                                    <li><strong class="text-white">To the customer:</strong> A CFO defining ROI technically won't accept a different methodology. Ask them first.</li>
+                                </ul>
+                                <p class="text-[10px] text-orange-200 mt-2 bg-orange-900/30 p-2 rounded border-l-2 border-orange-500">Golden Rule: Before planning, ask the sponsor: "What data would you find credible? How do you define success?"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Principle 2 -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 font-bold text-xl mb-4 border border-amber-500/30">2</div>
+                                <h3 class="text-white font-bold text-xl mb-2">Credible</h3>
+                                <p class="text-slate-400 text-xs">Target audience believes the results.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-2 border-b border-amber-900/50 pb-2 text-sm">Principle 2: Credible</h3>
+                                <ul class="text-[10px] text-slate-300 space-y-1.5 list-disc pl-4">
+                                    <li><strong class="text-white">Sufficient Data:</strong> Large enough sample to support conclusions.</li>
+                                    <li><strong class="text-white">Unbiased Design:</strong> Avoid selection, questionnaire, or response bias.</li>
+                                    <li><strong class="text-white">Reasonable Methodology:</strong> Business leaders must see it as reasonable, not just L&D defensible.</li>
+                                    <li><strong class="text-white">Intelligible Reporting:</strong> Avoid L&D jargon ('Level 3'). Use business language.</li>
+                                    <li><strong class="text-white">Credible Source:</strong> Reputation matters. Report failures too to build trust.</li>
+                                </ul>
+                                <p class="text-[10px] text-amber-200 mt-2 bg-amber-900/30 p-2 rounded">"You build credibility by reporting the failures as well as the successes."</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Principle 3 -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold text-xl mb-4 border border-rose-500/30">3</div>
+                                <h3 class="text-white font-bold text-xl mb-2">Compelling</h3>
+                                <p class="text-slate-400 text-xs">Persuades the audience to take action.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-2 border-b border-rose-900/50 pb-2 text-sm">Principle 3: Compelling</h3>
+                                <ul class="text-[10px] text-slate-300 space-y-1.5 list-disc pl-4">
+                                    <li><strong class="text-white">Unambiguous:</strong> Include a clear recommendation (continue, expand, revise, discontinue). No weasel words.</li>
+                                    <li><strong class="text-white">Memorable:</strong> Most reports are dull. Use SUCCESs (Simple, Unexpected, Concrete, Credible, Emotional, Story).</li>
+                                    <li><strong class="text-white">Impactful:</strong> Speak their language. Don't undersell great results.</li>
+                                    <li><strong class="text-white">Concise:</strong> One-page executive summary. Get to the point in paragraph 1.</li>
+                                </ul>
+                                <p class="text-[10px] text-rose-200 mt-2 bg-rose-900/30 p-2 rounded"><strong>The Power of Stories:</strong> Include 2-3 verified stories. Boards forget charts; they remember stories.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Principle 4 -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-xl mb-4 border border-blue-500/30">4</div>
+                                <h3 class="text-white font-bold text-xl mb-2">Efficient</h3>
+                                <p class="text-slate-400 text-xs">Only matters if 1-3 are satisfied.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-2 border-b border-blue-900/50 pb-2 text-sm">Principle 4: Efficient</h3>
+                                <p class="text-[10px] text-slate-300 mb-2">Measuring the wrong thing efficiently is useless. Never invest more in evaluation than the value of the info it generates.</p>
+                                <ul class="text-[10px] text-slate-400 space-y-1.5 list-disc pl-4">
+                                    <li>Use existing business metrics (cost nothing to collect).</li>
+                                    <li>Use random sub-samples for large programmes.</li>
+                                    <li>Leverage data from transfer systems (D4/D5).</li>
+                                    <li>Report promptly — missing a budget cycle renders it worthless.</li>
+                                    <li>Partner with internal experts (finance/quality) instead of DIY.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div id="tab-sec3" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="target" class="w-8 h-8 text-orange-500"></i> 3. What to Measure
+                    </h2>
+                    <p class="text-orange-300/70 mt-2 text-sm">Click cards to reveal the difference between Outputs and Outcomes, and data types.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- Outputs vs Outcomes -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-orange-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="arrow-right-left" class="w-12 h-12 text-orange-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-xl mb-2">Outputs vs Outcomes</h3>
+                                <p class="text-slate-400 text-xs">The critical distinction where most fail.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-4 overflow-y-auto shadow-lg hide-scrollbar">
+                                <div class="grid grid-cols-2 gap-2 text-[9px] h-full">
+                                    <div class="bg-rose-900/20 p-2 rounded border border-rose-500/30">
+                                        <h4 class="text-rose-400 font-bold mb-1 border-b border-rose-900/50 pb-1">OUTPUTS (Process)</h4>
+                                        <ul class="space-y-1 text-slate-300">
+                                            <li>• Number of participants</li>
+                                            <li>• Courses taught</li>
+                                            <li>• Hours delivered</li>
+                                            <li>• Cost per programme</li>
+                                            <li>• Post-test scores</li>
+                                            <li>• Satisfaction ratings</li>
+                                            <li>• Modules completed</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-emerald-900/20 p-2 rounded border border-emerald-500/30">
+                                        <h4 class="text-emerald-400 font-bold mb-1 border-b border-emerald-900/50 pb-1">OUTCOMES (Results)</h4>
+                                        <ul class="space-y-1 text-slate-300">
+                                            <li>• Increases in on-the-job behaviours</li>
+                                            <li>• Increased productivity</li>
+                                            <li>• Fewer errors</li>
+                                            <li>• Improved customer sat.</li>
+                                            <li>• Greater retention</li>
+                                            <li>• Reduced accidents</li>
+                                            <li>• Increased sales</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leading vs Lagging -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="clock" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-xl mb-2">Leading vs Lagging</h3>
+                                <p class="text-slate-400 text-xs">Timing your measurements.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-4 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-2 border-b border-amber-900/50 pb-1 text-sm">Leading vs Lagging Indicators</h3>
+                                <p class="text-[9px] text-slate-400 mb-2">For programmes taking months to show impact, lagging indicators arrive too late to course-correct. Use early signals.</p>
+                                <div class="grid grid-cols-2 gap-2 text-[9px]">
+                                    <div class="bg-blue-900/20 p-2 rounded border border-blue-500/30">
+                                        <h4 class="text-blue-400 font-bold mb-1">Leading (Early)</h4>
+                                        <ul class="text-slate-300 space-y-0.5">
+                                            <li>• Changes in behaviour</li>
+                                            <li>• Utility/relevance scores</li>
+                                            <li>• Transfer climate scores</li>
+                                            <li>• Manager discussion rates</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-purple-900/20 p-2 rounded border border-purple-500/30">
+                                        <h4 class="text-purple-400 font-bold mb-1">Lagging (Final)</h4>
+                                        <ul class="text-slate-300 space-y-0.5">
+                                            <li>• Sales revenue growth</li>
+                                            <li>• Employee retention</li>
+                                            <li>• Customer sat. index</li>
+                                            <li>• Accident frequency</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5 Data Types -->
+                    <div class="perspective w-[300px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="database" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-xl mb-2">5 Data Types</h3>
+                                <p class="text-slate-400 text-xs">What you can actually collect.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-4 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-2 border-b border-rose-900/50 pb-1 text-sm">Five Types of Data</h3>
+                                <ul class="text-[9px] text-slate-300 space-y-1.5">
+                                    <li><strong class="text-rose-200 block">1. Business Metrics:</strong> Sales, error rates, cycle time. (Extract from existing systems).</li>
+                                    <li><strong class="text-rose-200 block">2. Observations:</strong> On-the-job behaviour, task performance. (Most credible behavioural evidence).</li>
+                                    <li><strong class="text-rose-200 block">3. Estimates:</strong> Time saved, est. financial impact. (Surveys when metrics unavailable).</li>
+                                    <li><strong class="text-rose-200 block">4. Opinions:</strong> NPS, teamwork quality, leadership effectiveness. (Valuable for perceptual outcomes).</li>
+                                    <li><strong class="text-rose-200 block">5. Examples (Stories):</strong> Achievement narratives. (Make quantitative analysis memorable. Must verify).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: 6-Step Process -->
+            <div id="tab-sec4" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-8 h-8 text-orange-500"></i> 4. The Six-Step Evaluation Process
+                    </h2>
+                    <p class="text-slate-400 mt-2 text-sm">Click cards to reveal the steps. Skipping any step—especially the first—causes evaluation failure.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- Step 1 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-orange-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold border border-orange-500/30 mb-4">1</div>
+                                <h3 class="text-white font-bold text-lg mb-2">Confirm Outcomes</h3>
+                                <p class="text-slate-400 text-xs">Write the executive summary FIRST.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-2 border-b border-orange-900/50 pb-1 text-sm">1. Confirm Outcomes</h3>
+                                <p class="text-[10px] text-slate-300 mb-2">The most important decision. Review D1 conditions of satisfaction.</p>
+                                <p class="text-[10px] text-white bg-black/30 p-2 rounded border border-white/5 mb-2"><strong>Rule:</strong> Write the executive summary BEFORE conducting the evaluation (leave results blank). Share with sponsor to confirm relevance.</p>
+                                <p class="text-[10px] text-slate-400"><strong>The 'Critical Few':</strong> Reduce the universe of things to measure to the critical few. If Level 3/4 are achieved, Levels 1/2 are satisfied implicitly.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold border border-amber-500/30 mb-4">2</div>
+                                <h3 class="text-white font-bold text-lg mb-2">Project Plan</h3>
+                                <p class="text-slate-400 text-xs">Five sub-decisions before data collection.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-2 border-b border-amber-900/50 pb-1 text-sm">2. Create Project Plan</h3>
+                                <ul class="text-[10px] text-slate-300 space-y-1.5 pl-3 list-disc">
+                                    <li><strong>A: WHEN to collect.</strong> Sooner = faster decisions. Use leading indicators for long-lag programmes.</li>
+                                    <li><strong>B: Choose Comparators.</strong> Historical (Before-After) or Contemporaneous (Case-Control). Don't try to isolate training % from transfer support.</li>
+                                    <li><strong>C: Data Techniques.</strong> Use existing metrics. Observe behaviour. Verify stories.</li>
+                                    <li><strong>D: Plan Analysis.</strong> Consult experts before collecting.</li>
+                                    <li><strong>E: Timeline.</strong> Missed budget cycles render evaluations worthless.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold border border-rose-500/30 mb-4">3</div>
+                                <h3 class="text-white font-bold text-lg mb-2">Collect & Analyse</h3>
+                                <p class="text-slate-400 text-xs">Execute rigorously. Prepare for negatives.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-2 border-b border-rose-900/50 pb-1 text-sm">3. Collect & Analyse</h3>
+                                <p class="text-[10px] text-slate-300 mb-2">Pilot test questionnaires. Monitor response rates.</p>
+                                <p class="text-[10px] text-slate-300 mb-2">Analyse key process outputs (transfer climate, manager engagement) to find improvement ops, not just outcomes.</p>
+                                <div class="bg-rose-900/30 p-2 rounded border-l-2 border-rose-500 text-[9px] text-rose-200">
+                                    <strong>Prepare for Negative Findings:</strong> Decide in advance: Does "no benefit" mean fix it or kill it? You have a moral responsibility to report negative findings accurately.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold border border-blue-500/30 mb-4">4</div>
+                                <h3 class="text-white font-bold text-lg mb-2">Report Findings</h3>
+                                <p class="text-slate-400 text-xs">Inform decisions & build the brand.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-2 border-b border-blue-900/50 pb-1 text-sm">4. Report Findings</h3>
+                                <ul class="text-[9px] text-slate-300 space-y-1.5 mb-2">
+                                    <li><strong>Exec Summary (1pg):</strong> Specific recommendations in paragraph 1. Business language.</li>
+                                    <li><strong>Results:</strong> Tables/graphs. 2-3 verified success stories. Acknowledge managers' roles.</li>
+                                    <li><strong>Methodology:</strong> Accessible, no jargon. State limitations forthrightly.</li>
+                                    <li><strong>Next Steps:</strong> Actionable improvement plans.</li>
+                                </ul>
+                                <p class="text-[9px] text-slate-400 italic">Present in person when possible. Never present what you can't explain. Finish early.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold border border-emerald-500/30 mb-4">5</div>
+                                <h3 class="text-white font-bold text-lg mb-2">Sell the Sizzle</h3>
+                                <p class="text-slate-400 text-xs">Actively market learning's results.</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-2 border-b border-emerald-900/50 pb-1 text-sm">5. Sell the Sizzle</h3>
+                                <p class="text-[10px] text-slate-300 mb-2">"If you don't blow your own horn, someone else will use it as a spittoon."</p>
+                                <ul class="text-[9px] text-slate-400 space-y-1 pl-3 list-disc">
+                                    <li>Define your brand deliberately.</li>
+                                    <li>Communicate broadly and repeatedly across multiple channels (newsletters, town halls).</li>
+                                    <li>Tailor to audience: CFO wants financial, CEO wants strategic, Participants want celebration.</li>
+                                    <li>Maintain quality in EVERY output to protect the brand.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="perspective w-[280px] h-[360px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-purple-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold border border-purple-500/30 mb-4">6</div>
+                                <h3 class="text-white font-bold text-lg mb-2">Implement Improvements</h3>
+                                <p class="text-slate-400 text-xs">Close the loop (Kaizen).</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-purple-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-2 border-b border-purple-900/50 pb-1 text-sm">6. Implement Improvements</h3>
+                                <p class="text-[10px] text-slate-300 mb-2">Apply Kaizen (continuous improvement). Ask:</p>
+                                <ul class="text-[9px] text-slate-400 space-y-1 pl-3 list-decimal">
+                                    <li>Trend or isolated?</li>
+                                    <li>Worth fixing? (ROI of effort)</li>
+                                    <li>Root cause? (Don't fix symptoms)</li>
+                                    <li>What options exist?</li>
+                                    <li>What to tackle first? (Low hanging fruit)</li>
+                                    <li>How to know it improved? (PDCA check)</li>
+                                    <li>Repeat indefinitely.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 5: Frameworks -->
+            <div id="tab-sec5" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="layers" class="w-8 h-8 text-orange-500"></i> 5. Key Frameworks
+                    </h2>
+                    <p class="text-orange-300/70 mt-2 text-sm">Click any card to flip and explore the 8 framework details.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- 5.1 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-orange-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="shield-check" class="w-12 h-12 text-orange-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.1 Four Attributes</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Of Effective Evaluation</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-orange-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-orange-300 font-bold mb-3 border-b border-orange-900/50 pb-2 text-sm">5.1 Four Attributes</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Must be addressed in sequence: Relevant, then Credible, then Compelling. Efficiency only matters if the first three are met. An efficient evaluation of the wrong thing is worthless.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.2 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="globe" class="w-12 h-12 text-amber-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.2 New World Model</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Kirkpatrick (2016)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-amber-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-amber-300 font-bold mb-3 border-b border-amber-900/50 pb-2 text-sm">5.2 New World Kirkpatrick</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Reframes classic model: less emphasis on Levels 1 (reaction) & 2 (learning), prioritising Levels 3 (behaviour) & 4 (results). If 3/4 are met, 1/2 are implicitly satisfied. Explicitly includes transfer climate.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.3 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-rose-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="award" class="w-12 h-12 text-rose-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.3 Success Case Method</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Brinkerhoff (2003)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-rose-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-rose-300 font-bold mb-3 border-b border-rose-900/50 pb-2 text-sm">5.3 Success Case Method</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Poll participants to identify success vs failure groups. Interview samples, gather verified stories, estimate financial impact, and compare value of successes vs cost of whole programme. Highlights cost of 'learning scrap'.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.4 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="line-chart" class="w-12 h-12 text-blue-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.4 Balanced Scorecard</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Kaplan & Norton (1992)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm">5.4 Balanced Scorecard</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Forward-looking indicators (behaviours, transfer climate) are better predictors of future performance than financial statements (which reflect the past). Behaviours in transfer phase predict future business metrics.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.5 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="pin" class="w-12 h-12 text-emerald-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.5 'Made to Stick'</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Heath & Heath (2008)</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm">5.5 'Made to Stick'</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Six attributes of sticky messages (SUCCESs): Simple, Unexpected, Concrete, Credible, Emotional, Story. Evaluation reports embodying these influence decisions. Most reports fail on all six.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.6 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-purple-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="refresh-ccw" class="w-12 h-12 text-purple-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.6 PDCA Cycle</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Deming</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-purple-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-purple-300 font-bold mb-3 border-b border-purple-900/50 pb-2 text-sm">5.6 PDCA Cycle</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Plan (D1) → Do (D2, D3) → Check (D4, D5, D6 1-4) → Act (D6 6). D6 is not a post-programme activity, it is an integrated process that begins in D1 and closes the improvement loop.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.7 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-teal-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="file-text" class="w-12 h-12 text-teal-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.7 CTR Standards</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">Center for Talent Reporting</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-teal-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-teal-300 font-bold mb-3 border-b border-teal-900/50 pb-2 text-sm">5.7 CTR Standards</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">GAAP equivalents for human capital measurement. Align learning to goals with explicit expected impact; report/manage key measures. Useful for standardised reporting frameworks.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.8 -->
+                    <div class="perspective w-[280px] h-[340px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-fuchsia-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                <i data-lucide="check-circle" class="w-12 h-12 text-fuchsia-400 mb-4"></i>
+                                <h3 class="text-white font-bold text-lg mb-2">5.8 Completed Staff Work</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest font-semibold">U.S. Military Doctrine</p>
+                                <div class="mt-auto pt-4 text-[11px] text-orange-300/50 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-fuchsia-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar">
+                                <h3 class="text-fuchsia-300 font-bold mb-3 border-b border-fuchsia-900/50 pb-2 text-sm">5.8 Completed Staff Work</h3>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Present a single, best recommendation for action, with full analysis supporting it—not a list of options. Executive summary should allow sponsor to decide without conducting their own analysis. Earns respect as strategic partners.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 6: Checklist -->
+            <div id="tab-sec6" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-8 h-8 text-orange-500"></i> 6. D6 Checklist (Exhibit D6.1)
+                    </h2>
+                    <p class="text-slate-400 mt-2 text-sm">Use this checklist to confirm a robust evaluation plan is in place BEFORE any programme launches.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- Planning -->
+                    <div class="glass-card rounded-xl border border-orange-900/40 overflow-hidden">
+                        <div class="bg-orange-900/20 px-5 py-3 border-b border-orange-900/40 font-bold text-white">
+                            Planning and Design
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Way programme will be evaluated discussed with sponsor and agreed in advance (what to measure, standard of evidence).</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Plan fulfils four principles: Relevant, Credible, Compelling, and Efficient.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Leading indicators identified; plan in place to use as in-process checks.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Data sources identified; availability at individual level confirmed with IT/Finance.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Plan in place to gather needed data not routinely collected.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Comparator selected (before-after or trained-vs-untrained) to support 'improved' claim.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">If ROI required, finance department engaged and methodology agreed.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Plan actively seeks info to identify improvement opportunities, not just prove success.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Plan reviewed by evaluation expert for validity/reliability.</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Execution -->
+                    <div class="glass-card rounded-xl border border-orange-900/40 overflow-hidden">
+                        <div class="bg-amber-900/20 px-5 py-3 border-b border-amber-900/40 font-bold text-white">
+                            Execution, Reporting, and Improvement
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Reporting format, language, length considered in advance for specific audiences.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Communication plan specifies what each audience receives, format, and channel.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Report includes unambiguous executive summary with specific recommendations on page 1.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Report includes at least two independently verified success stories.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Negative findings reported forthrightly, with recommendations matching data.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Mechanism in place to review data for improvement ops, develop plans, and track them.</span></label>
+                            <label class="flex items-start gap-3 cursor-pointer group"><input type="checkbox" class="accent-orange-500 mt-0.5"><span class="text-sm text-slate-300 group-hover:text-white">Results communicated broadly to build and maintain learning's brand.</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 7: Recommendations -->
+            <div id="tab-sec7" class="nav-content fade-in space-y-8">
+                <header class="border-b border-orange-900/30 pb-4">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-orange-500"></i> 7. Recommendations
+                    </h2>
+                    <p class="text-orange-300/70 mt-2 text-sm">Scroll horizontally to compare specific actions for L&D Leaders vs. Line Leaders.</p>
+                </header>
+
+                <div class="flex overflow-x-auto snap-x hide-scrollbar gap-6 pb-8 px-2 -mx-2">
+                    
+                    <!-- Pair 1 -->
+                    <div class="perspective w-[300px] h-[400px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 mx-auto mb-4"><i data-lucide="user-check" class="w-6 h-6"></i></div>
+                                <h3 class="text-blue-300 font-bold text-lg mb-1">For L&D Leaders</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest mb-4">Start Early & Build Evidence</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center justify-center gap-1 border-t border-blue-900/30"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip for Actions</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar text-left">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm">L&D: Early Action</h3>
+                                <ul class="text-[11px] text-slate-300 space-y-2 list-disc pl-4">
+                                    <li>Start building evaluation plan in D1 (defining success with sponsor). Do not leave until program ends.</li>
+                                    <li>Review current evidence of outcomes. If you can't make a compelling economic case, start building evidence immediately—before asked.</li>
+                                    <li>Ensure plans satisfy all four principles: Relevant, Credible, Compelling, Efficient.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[300px] h-[400px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto mb-4"><i data-lucide="building" class="w-6 h-6"></i></div>
+                                <h3 class="text-emerald-300 font-bold text-lg mb-1">For Line Leaders</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest mb-4">Demand Rigor</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center justify-center gap-1 border-t border-emerald-900/30"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip for Actions</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar text-left">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm">Leaders: Demand Rigor</h3>
+                                <ul class="text-[11px] text-slate-300 space-y-2 list-disc pl-4">
+                                    <li>Review current L&D info: Is it relevant/credible? Does it measure results or activity? Apply same rigor as other investments.</li>
+                                    <li>Require evaluation sections in project plans commensurate with investment size ($50k vs $5k).</li>
+                                    <li>Tell L&D upfront how you define value and credible evidence.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pair 2 -->
+                    <div class="perspective w-[300px] h-[400px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-blue-500 p-6 flex flex-col text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 mx-auto mb-4"><i data-lucide="pen-tool" class="w-6 h-6"></i></div>
+                                <h3 class="text-blue-300 font-bold text-lg mb-1">For L&D Leaders</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest mb-4">Reporting & Brand</p>
+                                <div class="mt-auto pt-4 text-[11px] text-blue-300/50 flex items-center justify-center gap-1 border-t border-blue-900/30"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip for Actions</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-blue-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar text-left">
+                                <h3 class="text-blue-300 font-bold mb-3 border-b border-blue-900/50 pb-2 text-sm">L&D: Reporting & Brand</h3>
+                                <ul class="text-[11px] text-slate-300 space-y-2 list-disc pl-4">
+                                    <li>Write draft exec summary before evaluating. Confirm with sponsor to prevent irrelevant studies.</li>
+                                    <li>Report both positive & negative findings forthrightly. Honesty builds credibility.</li>
+                                    <li>Include verified success stories to make data memorable.</li>
+                                    <li>Market results broadly/repeatedly across channels.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perspective w-[300px] h-[400px] shrink-0 snap-center cursor-pointer flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="transform-3d w-full h-full relative">
+                            <div class="absolute inset-0 backface-hidden glass-card rounded-2xl border-t-4 border-t-emerald-500 p-6 flex flex-col text-center shadow-lg">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto mb-4"><i data-lucide="glasses" class="w-6 h-6"></i></div>
+                                <h3 class="text-emerald-300 font-bold text-lg mb-1">For Line Leaders</h3>
+                                <p class="text-slate-400 text-[10px] uppercase tracking-widest mb-4">Accountability & Culture</p>
+                                <div class="mt-auto pt-4 text-[11px] text-emerald-300/50 flex items-center justify-center gap-1 border-t border-emerald-900/30"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Flip for Actions</div>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 glass-card rounded-2xl border-2 border-emerald-500/50 bg-[#0f172a] p-5 overflow-y-auto shadow-lg hide-scrollbar text-left">
+                                <h3 class="text-emerald-300 font-bold mb-3 border-b border-emerald-900/50 pb-2 text-sm">Leaders: Culture</h3>
+                                <ul class="text-[11px] text-slate-300 space-y-2 list-disc pl-4">
+                                    <li>Provide L&D access to internal experts (finance/quality) as needed.</li>
+                                    <li>Save budget presentations. Next year, require a summary of whether promised benefits were achieved.</li>
+                                    <li>Ask for exec summaries. If recommendations aren't actionable, demand revision.</li>
+                                    <li>Support a culture where negative findings are welcomed as improvement intelligence, not punished.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 8 -->
+            <div id="tab-sec8" class="nav-content fade-in space-y-6">
+                <header class="border-b border-orange-900/30 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                        <i data-lucide="zap" class="w-8 h-8 text-amber-500"></i> 8. Quick Reference
+                    </h2>
+                </header>
+
+                <div class="glass-card rounded-xl border border-orange-900/40 overflow-hidden mb-8">
+                    <div class="bg-orange-900/20 px-5 py-4 border-b border-orange-900/40 font-bold text-white">Common Mistakes vs. Right Approach</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs md:text-sm">
+                            <thead class="bg-black/40 text-orange-300 border-b border-orange-900/30">
+                                <tr><th class="p-4 w-1/2">Common Mistake</th><th class="p-4 w-1/2">The Right Approach</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 text-slate-300">
+                                <tr><td class="p-4">Starting evaluation planning after the programme ends.</td><td class="p-4 text-emerald-400 font-medium">Begin in D1. Define success with sponsor before designing how to assess it.</td></tr>
+                                <tr><td class="p-4">Debating HOW to measure before defining WHAT to measure.</td><td class="p-4 text-emerald-400 font-medium">Define sponsor-valued outcomes first, then identify the approach.</td></tr>
+                                <tr><td class="p-4">Confusing outputs (activity) with outcomes (business results).</td><td class="p-4 text-emerald-400 font-medium">Report outcomes to mgmt. Use outputs internally. Never represent 'trained count' as a business result.</td></tr>
+                                <tr><td class="p-4">Evaluating, then learning the sponsor finds it irrelevant.</td><td class="p-4 text-emerald-400 font-medium">Write draft exec summary first. 'Ask first' prevents $100k failures.</td></tr>
+                                <tr><td class="p-4">Producing reports that are too long, complex, and jargon-heavy.</td><td class="p-4 text-emerald-400 font-medium">Lead with a 1-page exec summary in business language. Don't exceed allotted time.</td></tr>
+                                <tr><td class="p-4">Omitting stories in favour of pure quantitative analysis.</td><td class="p-4 text-emerald-400 font-medium">Include 2-3 verified stories. Management remembers stories; data alone is forgettable.</td></tr>
+                                <tr><td class="p-4">Reporting only successes to protect credibility.</td><td class="p-4 text-emerald-400 font-medium">Report negatives forthrightly. Intellectual honesty builds influential reputations.</td></tr>
+                                <tr><td class="p-4">Attempting to isolate exact % improvement attributable to training.</td><td class="p-4 text-emerald-400 font-medium">Don't. Training & transfer are inseparable. Focus on demonstrating outcomes were achieved.</td></tr>
+                                <tr><td class="p-4">Failing to close the continuous improvement loop.</td><td class="p-4 text-emerald-400 font-medium">Every evaluation must produce an improvement plan with accountability and review dates.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center p-8 md:p-12 border border-orange-500/30 rounded-[2rem] bg-gradient-to-b from-orange-900/20 to-black/40 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-orange-500 to-transparent opacity-50"></div>
+                    <h3 class="text-orange-400 uppercase tracking-widest font-black text-xs md:text-sm mb-6 orange-glow">D6 in One Paragraph</h3>
+                    <p class="text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl mx-auto font-medium">
+                        The Sixth and final Discipline — Document Results — closes the learning-to-performance loop by providing rigorous, credible evidence of the value created by all the effort and investment that preceded it. The most effective learning organisations evaluate every initiative against the four guiding principles of Relevant, Credible, Compelling, and Efficient — in that order. They define what success looks like in D1, before the programme is designed. They track leading indicators during transfer. They report findings forthrightly — including failures — because intellectual honesty is the foundation of credibility. They communicate results broadly and actively market learning's value, because results that no one knows about are worthless. And they implement improvements systematically, using the insights from every evaluation to build, year by year, a cumulative competitive advantage for their organisation.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.nav-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            if(target) {
+                void target.offsetWidth; 
+                target.classList.add('active');
+            }
+            
+            const btn = document.getElementById(`btn-${tabId}`);
+            if(btn) btn.classList.add('active');
+
+            if (window.innerWidth < 768) {
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
